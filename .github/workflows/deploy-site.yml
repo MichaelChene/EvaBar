@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'docs/images/evabar-liquid-glass.png'
       - '.github/workflows/deploy-site.yml'
   release:
     types: [published]
@@ -34,6 +35,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          # Release tags select the downloads. The default branch supplies the site.
+          ref: ${{ github.event_name == 'release' && format('refs/heads/{0}', github.event.repository.default_branch) || '' }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -47,7 +50,39 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
           DEPLOY_LATEST_RELEASE: ${{ github.event_name == 'push' }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: npm run build
+        run: |
+          npm run build
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+
+          const releaseTag = process.env.RELEASE_TAG;
+          const expected = releaseTag
+            ? `https://github.com/MichaelChene/EvaBar/releases/download/${encodeURIComponent(releaseTag)}/`
+            : 'https://github.com/MichaelChene/EvaBar/releases/download/';
+          const pages = [
+            'index.html',
+            'zh-cn/index.html',
+            'zh-tw/index.html',
+            'ja/index.html',
+            'ko/index.html',
+            'de/index.html',
+            'fr/index.html',
+            'es/index.html',
+            'pt-br/index.html',
+            'it/index.html',
+          ];
+          for (const page of pages) {
+            const html = readFileSync(`dist/${page}`, 'utf8');
+            if (!html.includes(`href="${expected}`)) {
+              const source = releaseTag || 'the latest release';
+              throw new Error(`The site did not select a macOS download from ${source} on ${page}.`);
+            }
+          }
+          const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+          if (!sitemap.includes('hreflang="x-default"')) {
+            throw new Error('The sitemap is missing the x-default alternate URLs.');
+          }
+          NODE
       - name: Package Vercel build output
         run: |
           mkdir -p .vercel/output/static

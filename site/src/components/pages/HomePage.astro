@@ -1,0 +1,255 @@
+---
+import { ArrowRight, ChevronDown, Keyboard, LaptopMinimal, Pin, SlidersHorizontal } from "lucide-react";
+import screenshot from "../../../../docs/images/evabar-liquid-glass.png";
+import { CalculatorPreview } from "@/components/calculator-preview";
+import FAQ from "@/components/FAQ.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { getMessages } from "@/i18n";
+import { localizedPath, sentenceJoin, type Locale } from "@/i18n/config";
+import { articleKeys, pageRoutes } from "@/i18n/routes";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { getMacDownloads, releasesUrl, repositoryUrl } from "@/lib/release";
+import { fillPlaceholders, stripHtml } from "@/lib/text";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const copy = messages.home;
+const answerJoin = sentenceJoin(locale);
+const betaJoin = ["zh-cn", "zh-tw", "ja", "ko"].includes(locale.code) ? "" : " ";
+const common = messages.common;
+const { arm64, intel } = await getMacDownloads() ?? {};
+const hasDownloads = Boolean(arm64 || intel);
+const differentVersions = arm64 && intel && arm64.version !== intel.version;
+const release = differentVersions ? undefined : arm64 ?? intel;
+const releaseNotesUrl = release?.releaseUrl ?? releasesUrl;
+const downloadOptions = arm64 && arm64.url === intel?.url ? [
+  { label: copy.universal, architecture: copy.universalArchitecture, download: arm64 },
+] : [
+  { label: copy.appleSilicon, architecture: copy.appleSiliconArchitecture, download: arm64 },
+  { label: copy.intel, architecture: copy.intelArchitecture, download: intel },
+];
+const downloadUrls = downloadOptions.flatMap(({ download }) => download ? [download.url] : []);
+const hasPrereleaseDownload = downloadOptions.some(({ download }) => download?.prerelease);
+const betaInstallUrl = localizedPath(locale, "/guides/floating-calculator/#open-beta");
+const chips = [
+  arm64 ? copy.chipAppleSilicon : null,
+  intel ? copy.chipIntel : null,
+].filter(Boolean) as string[];
+const chipSupport = chips.length ? chips.join(copy.chipJoin) : null;
+const downloadRequirement = hasDownloads && chipSupport
+  ? fillPlaceholders(copy.faq.downloadsFor, { chips: chipSupport })
+  : null;
+const faqFallback = fillPlaceholders(copy.faq.macsFallback, {
+  link: `<a href="${releaseNotesUrl}">${stripHtml(copy.releaseNotes)}</a>`,
+});
+const faqLanguages = fillPlaceholders(copy.faq.languagesAnswer, {
+  languages: copy.faq.languagesList,
+});
+const previewNote = fillPlaceholders(copy.previewNote, {
+  link: `<a href="${localizedPath(locale, "/features/#appearance")}">${copy.appearanceSettings}</a>`,
+});
+const betaAside = fillPlaceholders(copy.quickStart.betaAside, {
+  link: `<a href="${betaInstallUrl}">${copy.quickStart.betaLink}</a>`,
+});
+const canonical = new URL(localizedPath(locale, pageRoutes.home), Astro.site).href;
+const featureDetailsPath = localizedPath(locale, pageRoutes.features);
+const guidesAndComparisons = articleKeys.map((key) => ({
+  path: localizedPath(locale, pageRoutes[key]),
+  ...messages.articles[key],
+}));
+const icons = [Keyboard, Pin, SlidersHorizontal];
+const features = copy.features.items.map((item, index) => ({ ...item, icon: icons[index] }));
+const application = {
+  "@type": "SoftwareApplication",
+  "@id": `${canonical}#software`,
+  name: "EvaBar",
+  alternateName: "CalcBar2",
+  url: canonical,
+  description: copy.description,
+  operatingSystem: common.operatingSystem,
+  applicationCategory: "UtilitiesApplication",
+  isAccessibleForFree: true,
+  inLanguage: locale.htmlLang,
+  featureList: copy.features.items.map(({ heading }) => heading),
+  screenshot: new URL(screenshot.src, canonical).href,
+  downloadUrl: downloadUrls.length ? downloadUrls : releasesUrl,
+  releaseNotes: releaseNotesUrl,
+  softwareVersion: release?.version,
+  license: `${repositoryUrl}/blob/main/LICENSE`,
+  sameAs: repositoryUrl,
+  offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", url: releaseNotesUrl },
+  author: { "@type": "Person", name: common.author },
+};
+const faqAnswers = [
+  {
+    question: copy.faq.macsQuestion,
+    answer: [copy.faq.macsAnswer, downloadRequirement ?? stripHtml(faqFallback)].filter(Boolean).join(answerJoin),
+  },
+  {
+    question: copy.faq.expressionsQuestion,
+    answer: stripHtml(copy.faq.expressionsAnswer),
+  },
+  {
+    question: copy.faq.languagesQuestion,
+    answer: stripHtml(faqLanguages),
+  },
+];
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${canonical}#website`,
+      name: "EvaBar",
+      url: canonical,
+      inLanguage: locale.htmlLang,
+      description: copy.description,
+      publisher: {
+        "@type": "Organization",
+        name: "EvaBar",
+        url: canonical,
+        logo: { "@type": "ImageObject", url: new URL("/images/evabar-icon.png", canonical).href },
+      },
+    },
+    application,
+    {
+      "@type": "FAQPage",
+      "@id": `${canonical}#faq`,
+      inLanguage: locale.htmlLang,
+      mainEntity: faqAnswers.map(({ question, answer }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    },
+  ],
+};
+---
+<SiteLayout locale={locale} title={copy.title} description={copy.description} path={pageRoutes.home} structuredData={structuredData}>
+  <section class="hero shell" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <img class="hero-icon" src="/images/evabar-icon.png" alt="" width="85" height="85" />
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h1 id="hero-title">{copy.heading} <br /><span>{copy.headingAccent}</span></h1>
+      <p class="hero-description">{copy.lead}</p>
+      <div class="hero-actions" id="download">
+        {hasDownloads ? (
+          <details class="download-menu" id="mac-downloads">
+            <summary class={buttonVariants({ size: "lg", class: "download-button" })}>
+              <LaptopMinimal aria-hidden="true" /> {copy.downloadForMac} <ChevronDown className="download-chevron" aria-hidden="true" />
+            </summary>
+            <ul class="download-options">
+              {downloadOptions.map(({ label, architecture, download }) => (
+                <li>
+                  {download ? (
+                    <a class="download-option" href={download.url}>
+                      <span class="download-platform">{label}<small>{architecture}</small></span>
+                      <small class="download-version">{download.version}</small>
+                    </a>
+                  ) : (
+                    <span class="download-option download-unavailable">
+                      {label}<small>{copy.unavailable}</small>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : (
+          <a class={buttonVariants({ size: "lg", class: "download-button" })} href={releasesUrl}>
+            <LaptopMinimal aria-hidden="true" /> {copy.viewMacDownloads}
+          </a>
+        )}
+        {hasDownloads && <a class={buttonVariants({ size: "lg", variant: "outline" })} href={releaseNotesUrl}>{copy.releaseNotes}</a>}
+      </div>
+      <p class="requirements"><span>{copy.requirementsMacOS}</span>{chipSupport && <span>{chipSupport}</span>}{release && <span>{release.version}</span>}</p>
+      {hasPrereleaseDownload && (
+        <p class="download-note">
+          <strong>{copy.betaDownloads}</strong>{betaJoin}{copy.betaNote}
+          <a href={betaInstallUrl}>{copy.howToOpenBeta}</a>
+        </p>
+      )}
+    </div>
+    <div id="preview" class="preview-anchor">
+      <CalculatorPreview client:load copy={copy.preview} />
+      <p class="preview-note" set:html={previewNote}></p>
+    </div>
+  </section>
+
+  <section id="features" class="shell content-section" aria-labelledby="features-title">
+    <p class="eyebrow">{copy.features.eyebrow}</p>
+    <h2 id="features-title">{copy.features.heading}</h2>
+    <div class="feature-grid">
+      {features.map(({ icon: Icon, heading, description }) => (
+        <article class="feature-card">
+          <span class="feature-icon"><Icon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
+          <h3>{heading}</h3>
+          <p>{description}</p>
+        </article>
+      ))}
+    </div>
+    <a class="feature-details-link" href={featureDetailsPath}>{copy.features.detailsLink} <ArrowRight size={16} aria-hidden="true" /></a>
+  </section>
+
+  <section id="quick-start" class="shell content-section guide" aria-labelledby="guide-title">
+    <div>
+      <p class="eyebrow">{copy.quickStart.eyebrow}</p>
+      <h2 id="guide-title">{copy.quickStart.heading}<br />{copy.quickStart.headingAccent}</h2>
+      <div class="key-chord" role="group" aria-label={copy.quickStart.shortcutLabel}>
+        <kbd aria-hidden="true">⌃</kbd><kbd aria-hidden="true">⇧</kbd><kbd aria-hidden="true">{copy.quickStart.spaceKey}</kbd>
+      </div>
+    </div>
+    <ol class="guide-steps">
+      {copy.quickStart.steps.map((step, index) => (
+        <li>
+          <span>{index + 1}</span>
+          <div>
+            <h3>{step.heading}</h3>
+            <p>{step.body}{index === 0 && hasPrereleaseDownload && <>{sentenceJoin(locale)}<span set:html={betaAside}></span></>}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="shell content-section questions" aria-labelledby="questions-title">
+    <h2 id="questions-title">{copy.faq.heading}</h2>
+    <FAQ locale={locale} downloadRequirement={downloadRequirement} faqFallback={faqFallback} expressionsAnswer={copy.faq.expressionsAnswer} languagesAnswer={faqLanguages} />
+  </section>
+
+  <section id="resources" class="shell content-section resources" aria-labelledby="resources-title">
+    <h2 id="resources-title">{copy.resources.heading}</h2>
+    <ul class="resource-grid">
+      {guidesAndComparisons.map((page) => (
+        <li>
+          <a class="resource-card" href={page.path}>
+            <div><h3>{page.heading}</h3><p>{page.description}</p></div>
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</SiteLayout>
+
+<script>
+  const downloads = document.querySelector<HTMLDetailsElement>("#mac-downloads");
+  const trigger = downloads?.querySelector("summary");
+  if (downloads && trigger) {
+    document.addEventListener("click", (event) => {
+      if (downloads.open && event.target instanceof Node && !downloads.contains(event.target)) {
+        downloads.open = false;
+      }
+    });
+    downloads.addEventListener("keydown", (event) => {
+      if (downloads.open && event.key === "Escape") {
+        downloads.open = false;
+        trigger.focus();
+      }
+    });
+  }
+</script>

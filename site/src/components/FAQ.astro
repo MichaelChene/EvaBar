@@ -1,45 +1,41 @@
 ---
 import { ChevronDown } from "lucide-react";
+import { getMessages } from "@/i18n";
+import { sentenceJoin, type Locale } from "@/i18n/config";
 
 interface Props {
-  chipSupport: string | null;
-  releaseNotesUrl: string;
+  locale: Locale;
+  downloadRequirement: string | null;
+  faqFallback: string;
+  expressionsAnswer: string;
+  languagesAnswer: string;
 }
 
-const { chipSupport, releaseNotesUrl } = Astro.props;
+const { locale, downloadRequirement, faqFallback, expressionsAnswer, languagesAnswer } = Astro.props;
+const copy = getMessages(locale).home.faq;
+const answerJoin = sentenceJoin(locale);
 ---
 
 <div class="faq-list">
   <details name="evabar-faq">
     <summary>
-      Which Macs can run EvaBar?
+      {copy.macsQuestion}
       <ChevronDown size={16} aria-hidden="true" />
     </summary>
-    <p>
-      EvaBar requires macOS 13 or later.
-      {chipSupport
-        ? `Downloads are available for ${chipSupport} Macs.`
-        : <>See the <a href={releaseNotesUrl}>release notes</a> for supported Mac models.</>}
-    </p>
+    <p>{copy.macsAnswer}{downloadRequirement ? `${answerJoin}${downloadRequirement}` : <>{answerJoin}<span set:html={faqFallback}></span></>}</p>
   </details>
   <details name="evabar-faq">
     <summary>
-      How do I write expressions?
+      {copy.expressionsQuestion}
       <ChevronDown size={16} aria-hidden="true" />
     </summary>
-    <p>
-      Use a period for decimal numbers, commas between function arguments, and radians for trigonometry.
-      Try <code>avg(12,18,24)</code> or <code>sin(pi / 2)</code>. Open the <strong>f</strong> panel to see available functions.
-    </p>
+    <p set:html={expressionsAnswer}></p>
   </details>
   <details name="evabar-faq">
     <summary>
-      Which languages are available?
+      {copy.languagesQuestion}
       <ChevronDown size={16} aria-hidden="true" />
     </summary>
-    <p>
-      EvaBar follows your system language by default. Choose English, Simplified Chinese, Traditional Chinese,
-      Japanese, Korean, German, French, Spanish, Brazilian Portuguese, or Italian in Preferences.
-    </p>
+    <p set:html={languagesAnswer}></p>
   </details>
 </div>

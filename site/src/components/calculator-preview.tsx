@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { SiteMessages } from "@/i18n/types";
+
+type PreviewCopy = SiteMessages["home"]["preview"];
 
 const examples = [
-  { id: "split-bill", label: "Split a bill", expression: "(128.40 * 1.2) / 3", result: "51.36" },
-  { id: "square-root", label: "Use a function", expression: "sqrt(144) + 3", result: "15" },
-  { id: "annual-budget", label: "Plan a budget", expression: "3250 * 12 + 1050", result: "40,050" },
-];
+  { id: "split-bill", labelKey: "splitBill", expression: "(128.40 * 1.2) / 3", result: "51.36" },
+  { id: "square-root", labelKey: "useFunction", expression: "sqrt(144) + 3", result: "15" },
+  { id: "annual-budget", labelKey: "planBudget", expression: "3250 * 12 + 1050", result: "40,050" },
+] as const;
 
 const appearances = [
-  { id: "liquid-glass", label: "Liquid Glass" },
-  { id: "classic", label: "Classic" },
+  { id: "liquid-glass", labelKey: "liquidGlass" },
+  { id: "classic", labelKey: "classic" },
 ] as const;
 
 type Appearance = (typeof appearances)[number]["id"];
@@ -26,7 +29,11 @@ const previewUrls = appearances.flatMap(({ id: appearance }) =>
 );
 const initialUrl = previewImageUrl(initialPreview.appearance, examples[0].id);
 
-export function CalculatorPreview() {
+interface Props {
+  copy: PreviewCopy;
+}
+
+export function CalculatorPreview({ copy }: Props) {
   const [{ appearance, selected }, setPreview] = useState(initialPreview);
   const displayedPreview = useRef(initialPreview);
   const requestedPreview = useRef(initialPreview);
@@ -72,7 +79,7 @@ export function CalculatorPreview() {
   }
 
   return (
-    <figure className="calculator-preview" aria-label="EvaBar interactive preview">
+    <figure className="calculator-preview" aria-label={copy.figureLabel}>
       <div ref={desktop} className="desktop-preview" data-appearance={appearance}>
         {previewUrls.map((url) => (
           <img
@@ -87,23 +94,23 @@ export function CalculatorPreview() {
             alt=""
           />
         ))}
-        <button className="demo-copy" type="button" onClick={copyResult} aria-label="Copy result" title="Copy result" />
+        <button className="demo-copy" type="button" onClick={copyResult} aria-label={copy.copyResult} title={copy.copyResult} />
       </div>
       <div className="demo-readout">
         <code>{example.expression}</code>
-        <output aria-label="Expression result">{example.result}</output>
+        <output aria-label={copy.expressionResult}>{example.result}</output>
       </div>
       <figcaption className="demo-caption">
-        <div className="demo-appearance" aria-label="Preview appearance" role="group">
-          {appearances.map(({ id, label }) => (
+        <div className="demo-appearance" aria-label={copy.appearanceGroup} role="group">
+          {appearances.map(({ id, labelKey }) => (
             <Button key={id} type="button" size="sm" variant="ghost" aria-pressed={appearance === id}
               onClick={() => void showPreview(id, requestedPreview.current.selected)}>
-              {label}
+              {copy.appearances[labelKey]}
             </Button>
           ))}
         </div>
-        <div className="demo-examples" aria-label="Calculation examples" role="group">
-          <span className="demo-label" aria-hidden="true">Try an example</span>
+        <div className="demo-examples" aria-label={copy.examplesGroup} role="group">
+          <span className="demo-label" aria-hidden="true">{copy.tryExample}</span>
           {examples.map((sample, index) => (
             <Button
               key={sample.id}
@@ -117,13 +124,13 @@ export function CalculatorPreview() {
                 void showPreview(requestedPreview.current.appearance, index);
               }}
             >
-              {sample.label}
+              {copy.examples[sample.labelKey]}
             </Button>
           ))}
         </div>
         <span className="demo-feedback" role="status">
-          {feedback === "copied" && "Copied"}
-          {feedback === "unavailable" && "Clipboard unavailable"}
+          {feedback === "copied" && copy.copied}
+          {feedback === "unavailable" && copy.clipboardUnavailable}
         </span>
       </figcaption>
     </figure>

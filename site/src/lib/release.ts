@@ -12,19 +12,32 @@ type GitHubRelease = {
 };
 
 type MacDownload = { url: string; version: string; releaseUrl: string; prerelease: boolean };
+type MacDownloads = { arm64?: MacDownload; intel?: MacDownload };
 
-export async function getMacDownloads() {
+const githubToken = process.env.GITHUB_TOKEN?.trim();
+
+let downloadsPromise: Promise<MacDownloads | null> | undefined;
+
+/**
+ * Resolves once per build so the ten localized home pages share one GitHub
+ * request instead of spending ten unauthenticated API calls.
+ */
+export function getMacDownloads(): Promise<MacDownloads | null> {
+  downloadsPromise ??= loadMacDownloads();
+  return downloadsPromise;
+}
+
+async function loadMacDownloads(): Promise<MacDownloads | null> {
   const releaseTag = process.env.RELEASE_TAG;
   const deployLatestRelease = process.env.DEPLOY_LATEST_RELEASE === "true";
   const requireStableRelease = Boolean(releaseTag) || deployLatestRelease;
   try {
-    const token = process.env.GITHUB_TOKEN;
     const endpoint = releaseTag ? `/tags/${encodeURIComponent(releaseTag)}`
       : deployLatestRelease ? "/latest" : "?per_page=100";
     const response = await fetch(`https://api.github.com/repos/${repository}/releases${endpoint}`, {
       headers: {
         Accept: "application/vnd.github+json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}),
       },
       signal: AbortSignal.timeout(5000),
     });

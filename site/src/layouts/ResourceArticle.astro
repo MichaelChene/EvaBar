@@ -1,31 +1,106 @@
 ---
 import { ArrowLeft, ArrowRight, LaptopMinimal } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { resourcePages, type ResourcePage } from "@/lib/resources";
+import { getMessages, getResourceMeta } from "@/i18n";
+import { localizedPath, type Locale } from "@/i18n/config";
+import { pageRoutes, resourceKeys, type ResourceKey } from "@/i18n/routes";
+import { repositoryUrl } from "@/lib/release";
 import SiteLayout from "./SiteLayout.astro";
 
 interface Props {
-  page: ResourcePage;
+  locale: Locale;
+  page: ResourceKey;
 }
 
-const { page } = Astro.props;
+const { locale, page } = Astro.props;
+const messages = getMessages(locale);
+const copy = messages.common;
+const meta = getResourceMeta(locale, page);
+const path = pageRoutes[page];
+const canonical = new URL(localizedPath(locale, path), Astro.site).href;
+const homeUrl = new URL(localizedPath(locale, "/"), Astro.site).href;
+const resourcesUrl = new URL(localizedPath(locale, "/#resources"), Astro.site).href;
+const shareImage = new URL("/images/evabar-social.jpg", Astro.site).href;
+const iconUrl = new URL("/images/evabar-icon.png", Astro.site).href;
+const related = resourceKeys
+  .filter((key) => key !== page)
+  .map((key) => ({ path: localizedPath(locale, pageRoutes[key]), ...getResourceMeta(locale, key) }));
+const software = {
+  "@type": "SoftwareApplication",
+  name: "EvaBar",
+  alternateName: "CalcBar2",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: copy.operatingSystem,
+  isAccessibleForFree: true,
+  inLanguage: locale.htmlLang,
+  url: homeUrl,
+  license: `${repositoryUrl}/blob/main/LICENSE`,
+  releaseNotes: `${repositoryUrl}/releases`,
+  offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${repositoryUrl}/releases` },
+};
+const publisher = {
+  "@type": "Organization",
+  name: "EvaBar",
+  url: homeUrl,
+  logo: { "@type": "ImageObject", url: iconUrl },
+};
+const breadcrumb = {
+  "@type": "BreadcrumbList",
+  "@id": `${canonical}#breadcrumb`,
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: copy.breadcrumbHome, item: homeUrl },
+    { "@type": "ListItem", position: 2, name: copy.breadcrumbResources, item: resourcesUrl },
+    { "@type": "ListItem", position: 3, name: meta.heading, item: canonical },
+  ],
+};
+const mainEntity = page === "features"
+  ? {
+      "@type": "WebPage",
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: meta.title,
+      headline: meta.heading,
+      description: meta.description,
+      inLanguage: locale.htmlLang,
+      isPartOf: { "@type": "WebSite", name: "EvaBar", url: homeUrl, inLanguage: locale.htmlLang },
+      about: software,
+      breadcrumb: { "@id": `${canonical}#breadcrumb` },
+    }
+  : {
+      "@type": "TechArticle",
+      "@id": `${canonical}#article`,
+      headline: meta.heading,
+      description: meta.description,
+      inLanguage: locale.htmlLang,
+      mainEntityOfPage: canonical,
+      url: canonical,
+      image: shareImage,
+      author: { "@type": "Person", name: copy.author },
+      publisher,
+      about: software,
+      isPartOf: { "@type": "WebSite", name: "EvaBar", url: homeUrl, inLanguage: locale.htmlLang },
+    };
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [mainEntity, breadcrumb],
+};
 ---
-<SiteLayout title={page.title} description={page.description} path={page.path}>
+<SiteLayout locale={locale} title={meta.title} description={meta.description} path={path} structuredData={structuredData}>
   <article class="shell resource-article" aria-labelledby="article-title">
     <header class="resource-heading">
-      <a class="resource-back" href="/#resources"><ArrowLeft size={16} aria-hidden="true" /> Resources</a>
-      <h1 id="article-title">{page.heading}</h1>
-      <p>{page.description}</p>
+      <a class="resource-back" href={localizedPath(locale, "/#resources")}><ArrowLeft size={16} aria-hidden="true" /> {copy.articleBack}</a>
+      <h1 id="article-title">{meta.heading}</h1>
+      <p>{meta.description}</p>
     </header>
     <div class="resource-body">
       <slot />
     </div>
     <footer class="resource-footer">
-      <a class={buttonVariants({ size: "lg" })} href="/#download"><LaptopMinimal aria-hidden="true" /> Download EvaBar</a>
+      <a class={buttonVariants({ size: "lg" })} href={localizedPath(locale, "/#download")}><LaptopMinimal aria-hidden="true" /> {copy.downloadEvaBar}</a>
       <nav aria-labelledby="related-title">
-        <h2 id="related-title">Related pages</h2>
+        <h2 id="related-title">{copy.relatedPages}</h2>
         <ul>
-          {resourcePages.filter((entry) => entry.path !== page.path).map((entry) => (
+          {related.map((entry) => (
             <li><a href={entry.path}>{entry.heading}<ArrowRight size={16} aria-hidden="true" /></a></li>
           ))}
         </ul>

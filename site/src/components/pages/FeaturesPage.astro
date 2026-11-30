@@ -1,0 +1,92 @@
+---
+import brandMark from "../../../../Resources/EvaBarAssets.xcassets/brand-mark.imageset/2x.png";
+import plusMinus from "../../../../Resources/EvaBarAssets.xcassets/plus-minus.imageset/2x.png";
+import percent from "../../../../Resources/EvaBarAssets.xcassets/percent.imageset/2x.png";
+import numberSign from "../../../../Resources/EvaBarAssets.xcassets/number-sign.imageset/2x.png";
+import division from "../../../../Resources/EvaBarAssets.xcassets/divide.imageset/2x.png";
+import equals from "../../../../Resources/EvaBarAssets.xcassets/equal.imageset/2x.png";
+import notEqual from "../../../../Resources/EvaBarAssets.xcassets/not.equal.imageset/2x.png";
+import pi from "../../../../Resources/EvaBarAssets.xcassets/pi.imageset/2x.png";
+import summation from "../../../../Resources/EvaBarAssets.xcassets/sigma.imageset/2x.png";
+import squareRoot from "../../../../Resources/EvaBarAssets.xcassets/sqrt.imageset/2x.png";
+import { getMessages } from "@/i18n";
+import { localizeHtml, localizedPath, type Locale } from "@/i18n/config";
+import ResourceArticle from "@/layouts/ResourceArticle.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getMessages(locale).features;
+const html = (value: string) => localizeHtml(value, locale);
+const icons = [
+  { key: "brandMark", image: brandMark },
+  { key: "plusMinus", image: plusMinus },
+  { key: "percent", image: percent },
+  { key: "numberSign", image: numberSign },
+  { key: "division", image: division },
+  { key: "equals", image: equals },
+  { key: "notEqual", image: notEqual },
+  { key: "pi", image: pi },
+  { key: "summation", image: summation },
+  { key: "squareRoot", image: squareRoot },
+] as const;
+const toc = [
+  { id: "appearance", label: copy.toc.appearance },
+  { id: "menu-bar-icon", label: copy.toc.menuBarIcon },
+  { id: "global-shortcut", label: copy.toc.globalShortcut },
+  { id: "calculator-panel", label: copy.toc.calculatorPanel },
+  { id: "result-format", label: copy.toc.resultFormat },
+  { id: "startup-and-language", label: copy.toc.startupAndLanguage },
+];
+---
+<ResourceArticle locale={locale} page="features">
+  <nav class="resource-toc" aria-label={getMessages(locale).common.onThisPage}>
+    <ul>
+      {toc.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}
+    </ul>
+  </nav>
+
+  <section aria-labelledby="appearance">
+    <h2 id="appearance">{copy.appearance.heading}</h2>
+    {copy.appearance.paragraphs.map((paragraph) => <p set:html={html(paragraph)}></p>)}
+  </section>
+
+  <section aria-labelledby="menu-bar-icon">
+    <h2 id="menu-bar-icon">{copy.menuBarIcon.heading}</h2>
+    <p set:html={html(copy.menuBarIcon.intro)}></p>
+    <ul class="menu-icon-grid" aria-label={copy.menuBarIcon.iconGridLabel}>
+      {icons.map(({ key, image }) => (
+        <li>
+          <img src={image.src} width={image.width} height={image.height} alt="" />
+          <span>{copy.menuBarIcon.iconLabels[key]}</span>
+        </li>
+      ))}
+    </ul>
+    <p set:html={html(copy.menuBarIcon.afterGrid)}></p>
+  </section>
+
+  <section aria-labelledby="global-shortcut">
+    <h2 id="global-shortcut">{copy.globalShortcut.heading}</h2>
+    <p set:html={html(copy.globalShortcut.body)}></p>
+  </section>
+
+  <section aria-labelledby="calculator-panel">
+    <h2 id="calculator-panel">{copy.calculatorPanel.heading}</h2>
+    <ul class="feature-list">
+      {copy.calculatorPanel.items.map((item) => <li set:html={html(item)}></li>)}
+    </ul>
+    <p><a href={localizedPath(locale, "/guides/calculator-expressions/")}>{copy.calculatorPanel.link}</a>{copy.calculatorPanel.linkSuffix}</p>
+  </section>
+
+  <section aria-labelledby="result-format">
+    <h2 id="result-format">{copy.resultFormat.heading}</h2>
+    <p set:html={html(copy.resultFormat.body)}></p>
+  </section>
+
+  <section aria-labelledby="startup-and-language">
+    <h2 id="startup-and-language">{copy.startupAndLanguage.heading}</h2>
+    {copy.startupAndLanguage.paragraphs.map((paragraph) => <p set:html={html(paragraph)}></p>)}
+  </section>
+</ResourceArticle>

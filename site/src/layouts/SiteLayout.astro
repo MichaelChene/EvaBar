@@ -2,63 +2,121 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "../styles.css";
-import { CodeXml } from "lucide-react";
+import { ChevronDown, CodeXml, Globe2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { locales, localizedPath, type Locale } from "@/i18n/config";
+import { getMessages } from "@/i18n";
 import { releasesUrl, repositoryUrl } from "@/lib/release";
-import { resources } from "@/lib/resources";
 
 interface Props {
+  locale: Locale;
   title: string;
   description: string;
+  /** The English canonical path used as the base for every localized URL. */
   path: string;
   structuredData?: Record<string, unknown>;
 }
 
-const { title, description, path, structuredData } = Astro.props;
-const canonical = new URL(path, Astro.site).href;
-const shareImage = new URL("/images/evabar-social.jpg", canonical).href;
+const { locale, title, description, path, structuredData } = Astro.props;
+const messages = getMessages(locale);
+const copy = messages.common;
+const canonical = new URL(localizedPath(locale, path), Astro.site).href;
+const shareImage = new URL("/images/evabar-social.jpg", Astro.site).href;
 const isHome = path === "/";
+const isLandingPage = isHome || path === "/features/";
+const homeHref = localizedPath(locale, "/");
+const alternates = locales.map((alternate) => ({
+  locale: alternate,
+  href: new URL(localizedPath(alternate, path), Astro.site).href,
+}));
+const defaultHref = new URL(path, Astro.site).href;
+const ogLocaleAlternates = locales.filter((alternate) => alternate.code !== locale.code);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={locale.htmlLang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="author" content={copy.author} />
+    <meta name="application-name" content="EvaBar" />
+    <meta name="apple-mobile-web-app-title" content="EvaBar" />
     <meta name="theme-color" content="#120f12" />
     <link rel="canonical" href={canonical} />
-    <meta property="og:type" content={isHome ? "website" : "article"} />
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.locale.htmlLang} href={alternate.href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={defaultHref} />
+    <meta property="og:type" content={isLandingPage ? "website" : "article"} />
     <meta property="og:site_name" content="EvaBar" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="EvaBar for Mac, with the floating calculator bar visible over the desktop" />
+    <meta property="og:image:alt" content={copy.shareImageAlt} />
+    <meta property="og:locale" content={locale.ogLocale} />
+    {ogLocaleAlternates.map((alternate) => (
+      <meta property="og:locale:alternate" content={alternate.ogLocale} />
+    ))}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={copy.shareImageAlt} />
     <link rel="icon" type="image/png" sizes="256x256" href="/images/evabar-icon.png" />
     <link rel="apple-touch-icon" href="/images/evabar-icon.png" />
     <title>{title}</title>
     {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />}
   </head>
   <body id="top">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{copy.skipToContent}</a>
     <header class="site-header">
       <div class="shell header-inner">
-        <a class="brand" href={isHome ? "#top" : "/"} aria-label="EvaBar home">
+        <a class="brand" href={homeHref} aria-label={copy.homeLabel}>
           <img src="/images/evabar-icon.png" alt="" width="32" height="32" />
           <span>Eva<span class="brand-divider" aria-hidden="true"></span>Bar</span>
         </a>
-        <nav class="primary-nav" aria-label="Main navigation">
-          <a href="/#preview">Preview</a>
-          <a href={resources.features.path} aria-current={path === resources.features.path ? "page" : undefined}>Features</a>
-          <a href="/#quick-start">Quick start</a>
-          <a href="/#resources">Resources</a>
+        <nav class="primary-nav" aria-label={copy.mainNavLabel}>
+          <a href={localizedPath(locale, "/#preview")}>{copy.nav.preview}</a>
+          <a
+            href={localizedPath(locale, "/features/")}
+            aria-current={path === "/features/" ? "page" : undefined}>{copy.nav.features}</a>
+          <a href={localizedPath(locale, "/#quick-start")}>{copy.nav.quickStart}</a>
+          <a href={localizedPath(locale, "/#resources")}>{copy.nav.resources}</a>
         </nav>
-        <a class={buttonVariants({ variant: "ghost", class: "header-source" })} href={repositoryUrl}>
-          <CodeXml aria-hidden="true" /> GitHub
-        </a>
+        <div class="header-actions">
+          <details class="language-menu">
+            <summary aria-label={`${copy.languageMenuLabel}: ${locale.label}`} title={copy.languageMenuTitle}>
+              <Globe2 size={15} aria-hidden="true" />
+              <span>{locale.shortLabel}</span>
+              <ChevronDown size={13} aria-hidden="true" />
+            </summary>
+            <ul aria-label={copy.languageMenuLabel}>
+              {locales.map((alternate) => (
+                <li>
+                  <a
+                    href={localizedPath(alternate, path)}
+                    hreflang={alternate.htmlLang}
+                    lang={alternate.htmlLang}
+                    aria-current={alternate.code === locale.code ? "page" : undefined}
+                  >
+                    {alternate.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+          <a class={buttonVariants({ variant: "ghost", class: "header-source" })} href={repositoryUrl}>
+            <CodeXml aria-hidden="true" /> {copy.nav.github}
+          </a>
+        </div>
       </div>
     </header>
     <main id="main">
@@ -66,16 +124,33 @@ const isHome = path === "/";
     </main>
     <footer class="site-footer">
       <div class="shell footer-inner">
-        <a class="brand" href={isHome ? "#top" : "/"} aria-label="EvaBar home">
+        <a class="brand" href={homeHref} aria-label={copy.homeLabel}>
           <img src="/images/evabar-icon.png" alt="" width="30" height="30" />
           <span>Eva<span class="brand-divider" aria-hidden="true"></span>Bar</span>
         </a>
-        <nav aria-label="Footer navigation">
-          <a href={releasesUrl}>Releases</a>
-          <a href={`${repositoryUrl}/issues`}>Issues</a>
-          <a href={`${repositoryUrl}/blob/main/LICENSE`}>MIT License</a>
+        <nav aria-label={copy.footerNavLabel}>
+          <a href={releasesUrl}>{copy.footer.releases}</a>
+          <a href={`${repositoryUrl}/issues`}>{copy.footer.issues}</a>
+          <a href={`${repositoryUrl}/blob/main/LICENSE`}>{copy.footer.license}</a>
         </nav>
       </div>
     </footer>
   </body>
 </html>
+
+<script>
+  const languageMenu = document.querySelector<HTMLDetailsElement>(".language-menu");
+  if (languageMenu) {
+    document.addEventListener("click", (event) => {
+      if (languageMenu.open && event.target instanceof Node && !languageMenu.contains(event.target)) {
+        languageMenu.open = false;
+      }
+    });
+    languageMenu.addEventListener("keydown", (event) => {
+      if (languageMenu.open && event.key === "Escape") {
+        languageMenu.open = false;
+        languageMenu.querySelector("summary")?.focus();
+      }
+    });
+  }
+</script>

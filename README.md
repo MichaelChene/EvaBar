@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/images/evabar-icon.png" width="96" alt="Eva|Bar icon"></p>
+<p align="center"><img src="docs/images/evabar-icon.png" width="96" alt="EvaBar icon"></p>
 <h1 align="center">Eva|Bar</h1>
 <p align="center">A floating, keyboard-first calculator for the macOS menu bar.</p>
 <p align="center"><strong>macOS 13+ · Apple silicon and Intel</strong></p>
 <p align="center"><a href="https://evabar.michaeljier.cn/">Website</a> · <a href="https://github.com/MichaelChene/EvaBar/releases">Releases</a> · <a href="#quick-start">Quick start</a> · <a href="#build">Build</a></p>
 
-![Eva|Bar’s floating calculator with Liquid Glass enabled](docs/images/evabar-liquid-glass.png)
+![EvaBar’s floating calculator with Liquid Glass enabled](docs/images/evabar-liquid-glass.png)
 
 ## Quick start
 
@@ -25,7 +25,7 @@ Click outside the bar to dismiss it, or use the lock button to keep it on screen
 
 Use a period for decimals and commas between function arguments. Trigonometric functions use radians. Preferences control the precision and separators of displayed and copied results.
 
-Eva|Bar follows the system language by default and supports English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português (Brasil), and Italiano.
+EvaBar follows the system language by default and supports English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português (Brasil), and Italiano.
 
 ## Build
 
