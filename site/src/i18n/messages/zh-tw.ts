@@ -17,13 +17,20 @@ export const zhTw: SiteMessages = {
       github: "GitHub",
     },
     footer: {
+      productHeading: "產品",
+      guidesHeading: "指南與比較",
+      projectHeading: "專案",
+      home: "首頁",
+      download: "下載",
       releases: "版本發行",
       issues: "問題回報",
       license: "MIT 授權條款",
     },
+    breadcrumbLabel: "麵包屑導覽",
     breadcrumbHome: "首頁",
     breadcrumbResources: "資源",
     articleBack: "資源",
+    updatedOn: "更新於 {date}",
     relatedPages: "相關頁面",
     downloadEvaBar: "下載 EvaBar",
     onThisPage: "本頁內容",
@@ -60,6 +67,7 @@ export const zhTw: SiteMessages = {
     appearanceSettings: "外觀設定",
     preview: {
       figureLabel: "EvaBar 互動預覽",
+      panelAlt: "Mac 版 EvaBar 浮動計算機（{appearance}外觀）：{expression} = {result}",
       appearanceGroup: "預覽外觀",
       examplesGroup: "計算範例",
       tryExample: "試試範例",
@@ -127,9 +135,18 @@ export const zhTw: SiteMessages = {
       macsAnswer: "EvaBar 需使用 macOS 13 或以上版本。",
       downloadsFor: "提供 {chips} Mac 的下載。",
       macsFallback: "請參閱{link}，了解支援的 Mac 機型。",
+      freeOfflineQuestion: "EvaBar 是否免費、開源且完全離線？",
+      freeOfflineAnswer:
+        "是的。EvaBar 以 MIT 授權條款免費開源，完全在 Mac 上離線執行，無廣告、無帳號，也不收集遙測資料。",
+      alwaysOnTopQuestion: "可以讓 EvaBar 釘選置頂在其他視窗上方嗎？",
+      alwaysOnTopAnswer:
+        "可以。按一下鎖頭就能將浮動計算機釘選在試算表、編輯器或瀏覽器之上。詳情請參閱<a href=\"/guides/floating-calculator/\">浮動計算機指南</a>。",
+      precisionQuestion: "EvaBar 如何處理大整數與小數精度？",
+      precisionAnswer:
+        "EvaBar 對整數與有限小數採用精確十進位運算，避免 <code>0.1 + 0.2</code> 或超過 <code>2^53</code> 的浮點捨入誤差。可在<a href=\"/features/#result-format\">偏好設定</a>自訂小數位數與分隔符號。",
       expressionsQuestion: "如何輸入算式？",
       expressionsAnswer:
-        "小數請使用句點，函數參數之間以逗號分隔，三角函數則使用弧度。試試 <code>avg(12,18,24)</code> 或 <code>sin(pi / 2)</code>。開啟 <strong>f</strong> 面板即可查看可用函數。",
+        "小數請使用句點，函數參數之間以逗號分隔，三角函數則使用弧度。試試 <code>avg(12,18,24)</code> 或 <code>sin(pi / 2)</code>。開啟 <strong>f</strong> 面板或查看<a href=\"/guides/calculator-expressions/\">完整函數參考</a>。",
       languagesQuestion: "支援哪些語言？",
       languagesAnswer: "EvaBar 預設跟隨系統語言。你可以在偏好設定中選擇{languages}。",
       languagesList:
@@ -231,7 +248,7 @@ export const zhTw: SiteMessages = {
 
 在 Apple 晶片 Mac 上，CalcBar 1.6 必須透過 Rosetta 才能執行其 Intel 版本。Apple 表示，自 macOS 28 起，Rosetta 將僅提供給部分較舊的遊戲使用。在此政策下，CalcBar 1.6 預計將無法繼續在 Apple 晶片上執行。
 
-<p class="resource-source"><a href="https://support.apple.com/en-us/102527">Apple 關於 Rosetta 與 Intel 架構 App 的說明</a>。</p>
+<p class="resource-source"><a href="https://support.apple.com/zh-tw/102527">Apple 關於 Rosetta 與 Intel 架構 App 的說明</a>。</p>
 
 ## 在你的 Mac 上設定 EvaBar
 
@@ -257,13 +274,77 @@ export const zhTw: SiteMessages = {
 | 計算功能 | 數學算式，以及貨幣、溫度與度量單位換算。 | 支援 <code>avg()</code>、<code>log()</code> 等函數的數學算式。按 <kbd>Return</kbd> 即可拷貝結果。 |
 | 安裝方式 | 內建於 macOS。 | 免費開源 App，支援 macOS 13 或以上版本。 |
 
-<p class="resource-source">參閱 Apple 的<a href="https://support.apple.com/en-us/guide/mac-help/mchldd6ba066/mac">Spotlight 計算與換算</a>說明。</p>
+<p class="resource-source">參閱 Apple 的<a href="https://support.apple.com/zh-tw/guide/mac-help/mchldd6ba066/mac">Spotlight 計算與換算</a>說明。</p>
 
 ## 為試算表每一列計算平均值
 
 假設每一列都需要三筆測量值的平均。開啟試算表後，叫出 EvaBar 並按一下鎖頭釘選。輸入 <code>avg(12,18,24)</code>，按 <kbd>Return</kbd> 即可拷貝 <strong>18</strong>。
 
 按一下要填入結果的儲存格並貼上。釘選的面板會持續顯示，因此你可以再點回算式欄位，輸入下一列的測量值。
+`,
+    },
+    appleCalculator: {
+      title: "Mac 內建計算機與 EvaBar 比較 — 置頂與快速鍵計算機",
+      heading: "Mac 內建計算機與 EvaBar 的比較",
+      description:
+        "從全域快速鍵、浮動視窗置頂、選單列型態與精確十進位運算，比較 macOS 內建計算機與 EvaBar。",
+      body: `macOS 內建的「計算機」很適合傳統按鍵操作、科學與程式設計師模式及單位換算。但當你只想在處理文件或試算表時快速算個公式，切換視窗並打斷焦點會讓節奏變慢。
+
+EvaBar 駐留在選單列，以鍵盤優先的浮動列型態提供全域快速鍵呼出與視窗釘選置頂，正好補足內建計算機的使用情境。
+
+## Mac 內建計算機與 EvaBar 比較
+
+| 功能 | macOS 內建計算機 | EvaBar |
+| --- | --- | --- |
+| 開啟方式 | 應用程式、Dock 或 Spotlight | 全域快速鍵（<kbd>Control–Shift–空白鍵</kbd>）或選單列圖示 |
+| 視窗置頂 | 一般視窗，點選其他 App 會退到後方 | 按一下鎖頭即可釘選在任何視窗上方 |
+| 輸入方式 | 按鍵介面、科學/程式設計師模式與數學備忘錄 | 單行即時算式列，內建 22+ 數學與統計函數 |
+| 拷貝結果 | 手動按 <kbd>Command–C</kbd> 拷貝 | 按 <kbd>Return</kbd> 立即拷貝格式化結果 |
+| 數字格式 | 跟隨系統地區設定 | 自訂 0–15 位小數與小數點/千分位分隔符號 |
+| 費用與授權 | macOS 內建 | 免費開源（MIT）、完全離線，支援 macOS 13+ |
+
+## 各自適合的使用情境
+
+需要程式設計師模式（十六進位/二進位/位元運算）、貨幣與單位換算或數學備忘錄時，適合使用 **macOS 內建計算機**。
+
+想要隨時用快速鍵開啟、釘選浮動在試算表或編輯器上方、保留大數精確十進位並按 Return 直接拷貝時，**EvaBar** 更有效率。
+
+## 立即開始使用 EvaBar
+
+1. <a href="/#download">下載 EvaBar</a>（原生支援 Apple 晶片與 Intel Mac）。
+2. 在任何 App 按下 <kbd>Control–Shift–空白鍵</kbd>，輸入 <code>(480 + 96) / 3</code>，按 <kbd>Return</kbd> 拷貝結果。
+3. 按一下鎖頭固定面板，或瀏覽全部<a href="/features/">功能與偏好設定</a>。
+`,
+    },
+    numiSoulver: {
+      title: "免費開源的 Numi 與 Soulver 替代方案 — EvaBar",
+      heading: "Numi、Soulver 與 EvaBar 的比較",
+      description:
+        "比較多行記事本計算機 Numi、Soulver 與免費開源的 Mac 選單列計算機 EvaBar，找到最合適的工具。",
+      body: `Soulver 與 Numi 等記事本式計算機將計算化為多行文件，支援變數、自然語言文字以及貨幣與單位換算，非常適合預算規劃或需要保存草稿的多步驟計算。
+
+如果你多半只需要一款輕巧免費的選單列計算機，透過快速鍵即時彈出、精確算出單行算式並一鍵拷貝答案，EvaBar 專注於把這段快速流程做到俐落純粹。
+
+## 記事本計算機與 EvaBar 比較
+
+| 面向 | Numi / Soulver | EvaBar |
+| --- | --- | --- |
+| 主要流程 | 支援變數與自然語言的多行計算記事本 | 單行即時計算的浮動選單列計算機 |
+| 自然語言與換算 | 支援貨幣、時區與單位換算 | 專注於數學算式、精確十進位與科學函數 |
+| 視窗佔用 | 獨立文件視窗（Soulver 亦支援選單列模式） | 精巧浮動列，可釘選置頂或點選外側關閉 |
+| 快速鍵與拷貝 | 視 App 設定而定 | 內建全域快速鍵（<kbd>Control–Shift–空白鍵</kbd>），按 <kbd>Return</kbd> 拷貝 |
+| 價格與授權 | Soulver 為付費軟體；Numi 開源並提供付費延伸/版本 | 完全免費，採用 MIT 開源授權 |
+| 介面設計 | 自訂記事本介面 | 原生 AppKit，支援 macOS 26+ 液態玻璃、10 款圖示與 10 種語言 |
+
+## 依工作流程選擇工具
+
+若需要多行相互參照的計算草稿或自然語言匯率與單位換算，建議選擇 **Soulver** 或 **Numi**。
+
+若你偏好零費用、開源、不佔畫面空間、按快速鍵即可算完拷貝且具備精確十進位精度的 Mac 選單列計算機，**EvaBar** 正是理想選擇。
+
+## 立即體驗 EvaBar
+
+<a href="/#download">下載 macOS 13+ 適用的 EvaBar</a>，或瀏覽<a href="/guides/calculator-expressions/">完整算式與函數參考</a>。
 `,
     },
     floating: {
@@ -307,7 +388,7 @@ export const zhTw: SiteMessages = {
 
 如果新的副本仍無法開啟，請連同你的 macOS 版本與 Mac 處理器資訊<a href="https://github.com/MichaelChene/EvaBar/issues">回報問題</a>。
 
-<p class="resource-source"><a href="https://support.apple.com/en-us/102445">Apple 關於在 Mac 上開啟 App 的說明</a>。</p>
+<p class="resource-source"><a href="https://support.apple.com/zh-tw/102445">Apple 關於在 Mac 上開啟 App 的說明</a>。</p>
 
 </section>
 `,
@@ -334,13 +415,26 @@ export const zhTw: SiteMessages = {
 
 在正弦範例中，<code>30 * pi / 180</code> 會將 30 度轉換為弧度。當你要把以度為單位的角度傳給 <code>sin()</code>、<code>cos()</code> 或 <code>tan()</code> 時，都需要做同樣的轉換。
 
-## 在 App 中查找函數
+## 完整運算子與函數參考
 
-如果需要上述範例以外的函數，請開啟 <strong>f</strong> 面板查看內建參考。除了 <code>avg()</code>，還有用於取得清單中最小值與最大值的 <code>min()</code> 與 <code>max()</code>。可用 <code>round()</code> 四捨五入至最接近的整數，或用 <code>floor()</code> 與 <code>ceil()</code> 分別向下、向上取整。
+隨時在 EvaBar 中按一下 **f** 按鈕即可查看內建清單。
+
+| 類別 | 語法 | 說明 |
+| --- | --- | --- |
+| 運算子 | <code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code> <code>^</code> | 加、減、乘、除、求餘數與次方 |
+| 算術與常數 | <code>abs(x)</code> <code>sqrt(x)</code> <code>pow(x,y)</code> <code>mod(x,y)</code> <code>ln(x)</code> <code>log(x,y)</code> <code>pi</code> | 絕對值、平方根、次方、餘數、自然對數、自訂底對數與圓周率 π |
+| 統計與取整 | <code>min(x,y,...)</code> <code>max(x,y,...)</code> <code>avg(x,y,...)</code> <code>round(x)</code> <code>floor(x)</code> <code>ceil(x)</code> | 最小值、最大值、平均值、四捨五入、無條件捨去與無條件進位 |
+| 三角函數（弧度） | <code>sin(x)</code> <code>cos(x)</code> <code>tan(x)</code> <code>arcsin(x)</code> <code>arccos(x)</code> <code>arctan(x)</code> <code>atan2(y,x)</code> | 三角與反三角函數（支援 <code>asin</code>、<code>acos</code>、<code>atan</code> 簡寫） |
+
+## 精確十進位運算與貼上符號
+
+EvaBar 對有限小數與大整數採用精確十進位運算，而不只依賴 IEEE-754 二進位浮點數。因此 <code>0.1 + 0.2</code> 會精確得到 <strong>0.3</strong>，<code>9007199254740992 + 1</code> 也能完整呈現 <strong>9,007,199,254,740,993</strong>，不會被捨入。
+
+你也可以直接貼上含有 <code>×</code>、<code>÷</code>、<code>−</code>、<code>π</code> 或科學記號（例如 <code>1.5e6</code>）的算式。
 
 ## 控制拷貝結果的格式
 
-算出答案後，按 <kbd>Return</kbd> 即可拷貝。若試算表或報告需要特定格式，請開啟 <strong>… → 偏好設定</strong>，設定小數位數，以及小數分隔符號與分組分隔符號。此格式會同時套用於顯示與拷貝的結果。即使結果以逗號顯示，在算式中輸入小數時仍請使用句點。
+算出答案後，按 <kbd>Return</kbd> 即可拷貝。若試算表或報告需要特定格式，請開啟 <strong>… → 偏好設定</strong>，設定小數位數（0–15）以及小數分隔符號與分組分隔符號。此格式會同時套用於顯示與拷貝的結果。即使結果以逗號顯示，在算式中輸入小數時仍請使用句點。詳情請見<a href="/features/#result-format">結果格式偏好設定</a>。
 `,
     },
   },

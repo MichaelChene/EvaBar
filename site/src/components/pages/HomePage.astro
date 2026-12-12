@@ -1,14 +1,22 @@
 ---
 import { ArrowRight, ChevronDown, Keyboard, LaptopMinimal, Pin, SlidersHorizontal } from "lucide-react";
-import screenshot from "../../../../docs/images/evabar-liquid-glass.png";
-import { CalculatorPreview } from "@/components/calculator-preview";
+import CalculatorPreview from "@/components/CalculatorPreview.astro";
 import FAQ from "@/components/FAQ.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { getMessages } from "@/i18n";
-import { localizedPath, sentenceJoin, type Locale } from "@/i18n/config";
+import { localizeHtml, localizedPath, sentenceJoin, type Locale } from "@/i18n/config";
 import { articleKeys, pageRoutes } from "@/i18n/routes";
 import SiteLayout from "@/layouts/SiteLayout.astro";
-import { getMacDownloads, releasesUrl, repositoryUrl } from "@/lib/release";
+import { getMacDownloads, releasesUrl } from "@/lib/release";
+import {
+  buildOrganization,
+  buildSoftwareApplication,
+  buildWebSite,
+  formatIsoDate,
+  pageDates,
+  softwareId,
+  websiteId,
+} from "@/lib/seo";
 import { fillPlaceholders, stripHtml } from "@/lib/text";
 
 interface Props {
@@ -32,7 +40,7 @@ const downloadOptions = arm64 && arm64.url === intel?.url ? [
   { label: copy.appleSilicon, architecture: copy.appleSiliconArchitecture, download: arm64 },
   { label: copy.intel, architecture: copy.intelArchitecture, download: intel },
 ];
-const downloadUrls = downloadOptions.flatMap(({ download }) => download ? [download.url] : []);
+const primaryDownloadUrl = arm64?.url ?? intel?.url ?? releasesUrl;
 const hasPrereleaseDownload = downloadOptions.some(({ download }) => download?.prerelease);
 const betaInstallUrl = localizedPath(locale, "/guides/floating-calculator/#open-beta");
 const chips = [
@@ -49,6 +57,8 @@ const faqFallback = fillPlaceholders(copy.faq.macsFallback, {
 const faqLanguages = fillPlaceholders(copy.faq.languagesAnswer, {
   languages: copy.faq.languagesList,
 });
+const faqAlwaysOnTop = localizeHtml(copy.faq.alwaysOnTopAnswer, locale);
+const faqPrecision = localizeHtml(copy.faq.precisionAnswer, locale);
 const previewNote = fillPlaceholders(copy.previewNote, {
   link: `<a href="${localizedPath(locale, "/features/#appearance")}">${copy.appearanceSettings}</a>`,
 });
@@ -63,31 +73,46 @@ const guidesAndComparisons = articleKeys.map((key) => ({
 }));
 const icons = [Keyboard, Pin, SlidersHorizontal];
 const features = copy.features.items.map((item, index) => ({ ...item, icon: icons[index] }));
-const application = {
-  "@type": "SoftwareApplication",
-  "@id": `${canonical}#software`,
-  name: "EvaBar",
-  alternateName: "CalcBar2",
-  url: canonical,
+
+const releasePublished = [arm64?.publishedAt, intel?.publishedAt]
+  .filter((value): value is string => Boolean(value))
+  .map(formatIsoDate)
+  .sort()
+  .at(-1);
+const homeModified = releasePublished && releasePublished > pageDates.home.modified
+  ? releasePublished
+  : pageDates.home.modified;
+
+const organization = buildOrganization(Astro.site);
+const website = buildWebSite(Astro.site, locale, copy.description);
+const application = buildSoftwareApplication({
+  site: Astro.site,
+  locale,
   description: copy.description,
   operatingSystem: common.operatingSystem,
-  applicationCategory: "UtilitiesApplication",
-  isAccessibleForFree: true,
-  inLanguage: locale.htmlLang,
+  authorName: common.author,
   featureList: copy.features.items.map(({ heading }) => heading),
-  screenshot: new URL(screenshot.src, canonical).href,
-  downloadUrl: downloadUrls.length ? downloadUrls : releasesUrl,
+  downloadUrl: primaryDownloadUrl,
   releaseNotes: releaseNotesUrl,
   softwareVersion: release?.version,
-  license: `${repositoryUrl}/blob/main/LICENSE`,
-  sameAs: repositoryUrl,
-  offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", url: releaseNotesUrl },
-  author: { "@type": "Person", name: common.author },
-};
+});
+
 const faqAnswers = [
   {
     question: copy.faq.macsQuestion,
     answer: [copy.faq.macsAnswer, downloadRequirement ?? stripHtml(faqFallback)].filter(Boolean).join(answerJoin),
+  },
+  {
+    question: copy.faq.freeOfflineQuestion,
+    answer: stripHtml(copy.faq.freeOfflineAnswer),
+  },
+  {
+    question: copy.faq.alwaysOnTopQuestion,
+    answer: stripHtml(faqAlwaysOnTop),
+  },
+  {
+    question: copy.faq.precisionQuestion,
+    answer: stripHtml(faqPrecision),
   },
   {
     question: copy.faq.expressionsQuestion,
@@ -98,24 +123,25 @@ const faqAnswers = [
     answer: stripHtml(faqLanguages),
   },
 ];
+
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${canonical}#website`,
-      name: "EvaBar",
-      url: canonical,
-      inLanguage: locale.htmlLang,
-      description: copy.description,
-      publisher: {
-        "@type": "Organization",
-        name: "EvaBar",
-        url: canonical,
-        logo: { "@type": "ImageObject", url: new URL("/images/evabar-icon.png", canonical).href },
-      },
-    },
+    organization,
+    website,
     application,
+    {
+      "@type": "WebPage",
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: copy.title,
+      description: copy.description,
+      inLanguage: locale.htmlLang,
+      datePublished: pageDates.home.published,
+      dateModified: homeModified,
+      isPartOf: { "@id": websiteId(Astro.site, locale) },
+      about: { "@id": softwareId(Astro.site) },
+    },
     {
       "@type": "FAQPage",
       "@id": `${canonical}#faq`,
@@ -132,7 +158,7 @@ const structuredData = {
 <SiteLayout locale={locale} title={copy.title} description={copy.description} path={pageRoutes.home} structuredData={structuredData}>
   <section class="hero shell" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <img class="hero-icon" src="/images/evabar-icon.png" alt="" width="85" height="85" />
+      <img class="hero-icon" src="/images/evabar-icon.png" alt="" width="85" height="85" decoding="async" />
       <p class="eyebrow">{copy.eyebrow}</p>
       <h1 id="hero-title">{copy.heading} <br /><span>{copy.headingAccent}</span></h1>
       <p class="hero-description">{copy.lead}</p>
@@ -175,7 +201,7 @@ const structuredData = {
       )}
     </div>
     <div id="preview" class="preview-anchor">
-      <CalculatorPreview client:load copy={copy.preview} />
+      <CalculatorPreview copy={copy.preview} />
       <p class="preview-note" set:html={previewNote}></p>
     </div>
   </section>
@@ -218,7 +244,16 @@ const structuredData = {
 
   <section class="shell content-section questions" aria-labelledby="questions-title">
     <h2 id="questions-title">{copy.faq.heading}</h2>
-    <FAQ locale={locale} downloadRequirement={downloadRequirement} faqFallback={faqFallback} expressionsAnswer={copy.faq.expressionsAnswer} languagesAnswer={faqLanguages} />
+    <FAQ
+      locale={locale}
+      downloadRequirement={downloadRequirement}
+      faqFallback={faqFallback}
+      freeOfflineAnswer={copy.faq.freeOfflineAnswer}
+      alwaysOnTopAnswer={faqAlwaysOnTop}
+      precisionAnswer={faqPrecision}
+      expressionsAnswer={copy.faq.expressionsAnswer}
+      languagesAnswer={faqLanguages}
+    />
   </section>
 
   <section id="resources" class="shell content-section resources" aria-labelledby="resources-title">
@@ -234,22 +269,22 @@ const structuredData = {
       ))}
     </ul>
   </section>
-</SiteLayout>
 
-<script>
-  const downloads = document.querySelector<HTMLDetailsElement>("#mac-downloads");
-  const trigger = downloads?.querySelector("summary");
-  if (downloads && trigger) {
-    document.addEventListener("click", (event) => {
-      if (downloads.open && event.target instanceof Node && !downloads.contains(event.target)) {
-        downloads.open = false;
-      }
-    });
-    downloads.addEventListener("keydown", (event) => {
-      if (downloads.open && event.key === "Escape") {
-        downloads.open = false;
-        trigger.focus();
-      }
-    });
-  }
-</script>
+  <script>
+    const downloads = document.querySelector<HTMLDetailsElement>("#mac-downloads");
+    const trigger = downloads?.querySelector("summary");
+    if (downloads && trigger) {
+      document.addEventListener("click", (event) => {
+        if (downloads.open && event.target instanceof Node && !downloads.contains(event.target)) {
+          downloads.open = false;
+        }
+      });
+      downloads.addEventListener("keydown", (event) => {
+        if (downloads.open && event.key === "Escape") {
+          downloads.open = false;
+          trigger.focus();
+        }
+      });
+    }
+  </script>
+</SiteLayout>

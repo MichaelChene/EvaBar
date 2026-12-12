@@ -15,13 +15,20 @@ export const en = {
       github: "GitHub",
     },
     footer: {
+      productHeading: "Product",
+      guidesHeading: "Guides & comparisons",
+      projectHeading: "Project",
+      home: "Home",
+      download: "Download",
       releases: "Releases",
       issues: "Issues",
       license: "MIT License",
     },
+    breadcrumbLabel: "Breadcrumb",
     breadcrumbHome: "Home",
     breadcrumbResources: "Resources",
     articleBack: "Resources",
+    updatedOn: "Updated {date}",
     relatedPages: "Related pages",
     downloadEvaBar: "Download EvaBar",
     onThisPage: "On this page",
@@ -58,6 +65,7 @@ export const en = {
     appearanceSettings: "Appearance settings",
     preview: {
       figureLabel: "EvaBar interactive preview",
+      panelAlt: "EvaBar floating calculator on Mac ({appearance}): {expression} = {result}",
       appearanceGroup: "Preview appearance",
       examplesGroup: "Calculation examples",
       tryExample: "Try an example",
@@ -125,9 +133,18 @@ export const en = {
       macsAnswer: "EvaBar requires macOS 13 or later.",
       downloadsFor: "Downloads are available for {chips} Macs.",
       macsFallback: "See the {link} for supported Mac models.",
+      freeOfflineQuestion: "Is EvaBar free, open source, and offline?",
+      freeOfflineAnswer:
+        "Yes. EvaBar is free under the MIT license, runs completely offline on your Mac, and includes no ads, accounts, or telemetry.",
+      alwaysOnTopQuestion: "Can I keep EvaBar always on top of other windows?",
+      alwaysOnTopAnswer:
+        "Yes. Click the lock button to pin the floating calculator above spreadsheets, editors, and browsers. Read the <a href=\"/guides/floating-calculator/\">floating calculator guide</a> for shortcuts and tips.",
+      precisionQuestion: "How does EvaBar handle large numbers and decimal precision?",
+      precisionAnswer:
+        "EvaBar uses exact decimal arithmetic for integers and finite decimals, avoiding floating-point rounding bugs such as <code>0.1 + 0.2</code> or integers past <code>2^53</code>. Set decimal places and separators in <a href=\"/features/#result-format\">Preferences</a>.",
       expressionsQuestion: "How do I write expressions?",
       expressionsAnswer:
-        "Use a period for decimal numbers, commas between function arguments, and radians for trigonometry. Try <code>avg(12,18,24)</code> or <code>sin(pi / 2)</code>. Open the <strong>f</strong> panel to see available functions.",
+        "Use a period for decimal numbers, commas between function arguments, and radians for trigonometry. Try <code>avg(12,18,24)</code> or <code>sin(pi / 2)</code>. Open the <strong>f</strong> panel or see the <a href=\"/guides/calculator-expressions/\">expression reference</a>.",
       languagesQuestion: "Which languages are available?",
       languagesAnswer: "EvaBar follows your system language by default. Choose {languages} in Preferences.",
       languagesList:
@@ -264,6 +281,70 @@ Suppose each row needs the average of three measurements. With the spreadsheet o
 Click the cell that needs the result and paste it. The pinned panel stays visible, so you can click back into the expression field and enter the measurements for the next row.
 `,
     },
+    appleCalculator: {
+      title: "Apple Calculator vs. EvaBar for Mac",
+      heading: "Apple Calculator vs. EvaBar",
+      description:
+        "Compare the built-in macOS Calculator app with EvaBar on global shortcuts, always-on-top pinning, menu bar footprint, and exact decimal precision.",
+      body: `The built-in macOS Calculator app is great for classic keypad entry, scientific and programmer modes, and unit conversions. When you only need to run quick inline formulas while working in another window, however, switching windows and losing focus slows you down.
+
+EvaBar complements the system Calculator by living in your menu bar as a keyboard-first floating bar you can summon from any app and pin above your workspace.
+
+## Apple Calculator and EvaBar compared
+
+| Feature | Apple Calculator | EvaBar |
+| --- | --- | --- |
+| How to open | Applications, Dock, or Spotlight | Global shortcut (<kbd>Control–Shift–Space</kbd>) or menu bar icon |
+| Always on top | Standard window; falls behind other apps when you click away | One-click lock pins the floating bar above any window |
+| Input style | Keypad buttons, basic/scientific/programmer modes, Math Notes | Single-line live expression bar with 22+ built-in functions |
+| Copying results | Copy manually with <kbd>Command–C</kbd> | Press <kbd>Return</kbd> to copy the formatted result immediately |
+| Number formatting | Follows system locale | Custom decimal places (0–15) and decimal/thousands separators |
+| Cost & availability | Pre-installed on macOS | Free, open source (MIT), offline, macOS 13+ |
+
+## When to use each calculator
+
+Use **Apple Calculator** when you need Programmer mode (hex/binary/bitwise operations), currency and unit conversions, or multi-line Math Notes.
+
+Use **EvaBar** when you want an always-on-top calculator on Mac that opens with a single keyboard shortcut, stays visible over spreadsheets or code editors, preserves exact decimal precision for large numbers, and copies results on <kbd>Return</kbd>.
+
+## Get started with EvaBar
+
+1. <a href="/#download">Download EvaBar</a> for Apple silicon or Intel Macs.
+2. Press <kbd>Control–Shift–Space</kbd> from any app, type an expression such as <code>(480 + 96) / 3</code>, and press <kbd>Return</kbd> to copy the result.
+3. Click the lock icon to keep it pinned above your current window. Explore all <a href="/features/">features and preferences</a>.
+`,
+    },
+    numiSoulver: {
+      title: "Free Numi & Soulver Alternative for Mac — EvaBar",
+      heading: "Numi & Soulver vs. EvaBar",
+      description:
+        "Compare multi-line notepad calculators like Numi and Soulver with EvaBar, a free, open-source menu bar calculator built for quick global-shortcut math.",
+      body: `Notepad calculators such as Soulver and Numi turn calculations into multi-line documents with variables, prose, and currency or unit conversions. They shine when you are modeling a budget or keeping a scratchpad of linked numbers.
+
+If you mostly want a lightweight, free menu bar calculator that pops up over any app, evaluates one expression accurately, and copies the answer with a single keystroke, EvaBar focuses strictly on that fast loop.
+
+## Notepad calculators and EvaBar compared
+
+| Aspect | Numi / Soulver | EvaBar |
+| --- | --- | --- |
+| Primary workflow | Multi-line calculation notepad with variables and natural language | Single-line floating menu bar calculator for instant math |
+| Natural language & units | Supports currencies, time zones, and unit conversions | Focuses on mathematical expressions, exact decimals, and functions |
+| Window footprint | Dedicated document window (Soulver also offers a menu bar mode) | Compact floating bar that pins above windows or dismisses on click-away |
+| Global shortcut & copy | Configurable depending on the app | Built-in global shortcut (<kbd>Control–Shift–Space</kbd>); <kbd>Return</kbd> copies the result |
+| Price & license | Soulver is paid software; Numi is open source with paid extensions/builds | Completely free and open source under the MIT license |
+| Interface & design | Custom notepad editors | Native AppKit UI with macOS 26+ Liquid Glass, 10 icons, and 10 languages |
+
+## Choosing the right tool for your workflow
+
+Pick **Soulver** or **Numi** if you need multi-line sheets where later rows reference earlier totals, or if you frequently convert currencies and units in plain English.
+
+Pick **EvaBar** if you want a zero-cost, open-source Mac calculator that stays out of the way until you press a shortcut, keeps exact decimal accuracy for integers and decimals, and puts the formatted answer straight onto your clipboard.
+
+## Try EvaBar in seconds
+
+<a href="/#download">Download EvaBar for macOS 13+</a>, open it with <kbd>Control–Shift–Space</kbd>, or browse the <a href="/guides/calculator-expressions/">complete expression and function reference</a>.
+`,
+    },
     floating: {
       title: "How to Use a Floating Calculator on Mac — EvaBar",
       heading: "How to use a floating calculator on Mac",
@@ -332,13 +413,26 @@ The discount example divides by 100 to turn 15% into a decimal. To calculate the
 
 In the sine example, <code>30 * pi / 180</code> converts 30 degrees to radians. Use the same conversion whenever you pass an angle in degrees to <code>sin()</code>, <code>cos()</code>, or <code>tan()</code>.
 
-## Find functions in the app
+## Complete function and operator reference
 
-If you need a function beyond the examples above, open the <strong>f</strong> panel for the built-in reference. Alongside <code>avg()</code>, you’ll find <code>min()</code> and <code>max()</code> for the smallest and largest values in a list. Use <code>round()</code> for the nearest integer, or <code>floor()</code> and <code>ceil()</code> to round down and up, respectively.
+Open the **f** panel inside EvaBar to browse these functions at any time.
+
+| Category | Syntax | Description |
+| --- | --- | --- |
+| Operators | <code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code> <code>^</code> | Addition, subtraction, multiplication, division, remainder, and exponentiation |
+| Arithmetic & constants | <code>abs(x)</code> <code>sqrt(x)</code> <code>pow(x,y)</code> <code>mod(x,y)</code> <code>ln(x)</code> <code>log(x,y)</code> <code>pi</code> | Absolute value, square root, power, remainder, natural log, custom-base log, and π |
+| Statistics & rounding | <code>min(x,y,...)</code> <code>max(x,y,...)</code> <code>avg(x,y,...)</code> <code>round(x)</code> <code>floor(x)</code> <code>ceil(x)</code> | Minimum, maximum, average, nearest integer, round down, and round up |
+| Trigonometry (radians) | <code>sin(x)</code> <code>cos(x)</code> <code>tan(x)</code> <code>arcsin(x)</code> <code>arccos(x)</code> <code>arctan(x)</code> <code>atan2(y,x)</code> | Trigonometric and inverse trig functions (<code>asin</code>, <code>acos</code>, <code>atan</code> aliases supported) |
+
+## Exact decimal precision and pasted symbols
+
+EvaBar evaluates exact decimal arithmetic for finite decimals and large integers instead of relying only on IEEE-754 binary floating-point numbers. That means <code>0.1 + 0.2</code> returns <strong>0.3</strong> and <code>9007199254740992 + 1</code> returns <strong>9,007,199,254,740,993</strong> without rounding.
+
+You can also paste formulas containing <code>×</code>, <code>÷</code>, <code>−</code>, <code>π</code>, or scientific notation such as <code>1.5e6</code> directly into the bar.
 
 ## Control the format of copied results
 
-Once you have your answer, press <kbd>Return</kbd> to copy it. If you need a specific format for a spreadsheet or report, open <strong>… → Preferences</strong> and set the number of decimal places and the decimal and thousands separators. The format applies to both displayed and copied results. Keep using a period when you enter a decimal in an expression, even if the result displays a comma.
+Once you have your answer, press <kbd>Return</kbd> to copy it. If you need a specific format for a spreadsheet or report, open <strong>… → Preferences</strong> and set the number of decimal places (0–15) and the decimal and thousands separators. The format applies to both displayed and copied results. Keep using a period when you enter a decimal in an expression, even if the result displays a comma. See <a href="/features/#result-format">result format preferences</a> for details.
 `,
     },
   },

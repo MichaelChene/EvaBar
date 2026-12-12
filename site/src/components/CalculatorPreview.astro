@@ -1,0 +1,243 @@
+---
+import { buttonVariants } from "@/components/ui/button";
+import type { SiteMessages } from "@/i18n/types";
+import { fillPlaceholders } from "@/lib/text";
+
+type PreviewCopy = SiteMessages["home"]["preview"];
+
+interface Props {
+  copy: PreviewCopy;
+}
+
+const { copy } = Astro.props;
+
+const examples = [
+  { id: "split-bill", labelKey: "splitBill", expression: "(128.40 * 1.2) / 3", result: "51.36" },
+  { id: "square-root", labelKey: "useFunction", expression: "sqrt(144) + 3", result: "15" },
+  { id: "annual-budget", labelKey: "planBudget", expression: "3250 * 12 + 1050", result: "40,050" },
+] as const;
+
+const appearances = [
+  { id: "liquid-glass", labelKey: "liquidGlass" },
+  { id: "classic", labelKey: "classic" },
+] as const;
+
+const panels = appearances.flatMap(({ id: appearance, labelKey: appearanceLabelKey }) =>
+  examples.map((sample, index) => {
+    const isInitial = appearance === "liquid-glass" && index === 0;
+    const url = `/images/desktop-preview/${appearance}-${sample.id}.webp`;
+    const alt = fillPlaceholders(copy.panelAlt, {
+      appearance: copy.appearances[appearanceLabelKey],
+      expression: sample.expression,
+      result: sample.result,
+    });
+    return {
+      appearance,
+      index,
+      url,
+      alt,
+      isInitial,
+      width: isInitial ? 2336 : 1752,
+      height: isInitial ? 144 : 108,
+    };
+  }),
+);
+
+const initialExample = examples[0];
+const buttonClass = buttonVariants({ size: "sm", variant: "ghost" });
+const exampleButtonClass = buttonVariants({ size: "sm", variant: "ghost", class: "example-button" });
+---
+
+<figure
+  class="calculator-preview"
+  aria-label={copy.figureLabel}
+  data-calculator-preview
+  data-copied={copy.copied}
+  data-unavailable={copy.clipboardUnavailable}
+>
+  <div class="desktop-preview" data-appearance="liquid-glass">
+    <img
+      class="desktop-preview-wallpaper"
+      src="/images/macos-27-wallpaper.webp"
+      width="1136"
+      height="639"
+      fetchpriority="high"
+      decoding="async"
+      alt=""
+    />
+    {panels.map((panel) => (
+      <img
+        class="desktop-preview-panel"
+        src={panel.isInitial ? panel.url : undefined}
+        data-src={panel.url}
+        data-panel-appearance={panel.appearance}
+        data-panel-index={panel.index}
+        data-alt={panel.alt}
+        loading={panel.isInitial ? "eager" : undefined}
+        fetchpriority={panel.isInitial ? "high" : undefined}
+        decoding="async"
+        hidden={!panel.isInitial}
+        width={panel.width}
+        height={panel.height}
+        alt={panel.isInitial ? panel.alt : ""}
+      />
+    ))}
+    <button
+      class="demo-copy"
+      type="button"
+      data-copy-result
+      aria-label={copy.copyResult}
+      title={copy.copyResult}
+    ></button>
+  </div>
+  <div class="demo-readout">
+    <code data-readout-expression>{initialExample.expression}</code>
+    <output data-readout-result aria-label={copy.expressionResult}>{initialExample.result}</output>
+  </div>
+  <figcaption class="demo-caption">
+    <div class="demo-appearance" aria-label={copy.appearanceGroup} role="group">
+      {appearances.map(({ id, labelKey }) => (
+        <button
+          type="button"
+          class={buttonClass}
+          data-appearance-option={id}
+          aria-pressed={id === "liquid-glass" ? "true" : "false"}
+        >
+          {copy.appearances[labelKey]}
+        </button>
+      ))}
+    </div>
+    <div class="demo-examples" aria-label={copy.examplesGroup} role="group">
+      <span class="demo-label" aria-hidden="true">{copy.tryExample}</span>
+      {examples.map((sample, index) => (
+        <button
+          type="button"
+          class={exampleButtonClass}
+          data-example-option={index}
+          data-expression={sample.expression}
+          data-result={sample.result}
+          aria-pressed={index === 0 ? "true" : "false"}
+        >
+          {copy.examples[sample.labelKey]}
+        </button>
+      ))}
+    </div>
+    <span class="demo-feedback" data-copy-feedback role="status"></span>
+  </figcaption>
+</figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-calculator-preview]");
+  if (root) {
+    const desktop = root.querySelector<HTMLDivElement>(".desktop-preview");
+    const panels = Array.from(root.querySelectorAll<HTMLImageElement>("img[data-panel-appearance]"));
+    const appearanceButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-appearance-option]"));
+    const exampleButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-example-option]"));
+    const copyButton = root.querySelector<HTMLButtonElement>("[data-copy-result]");
+    const expressionEl = root.querySelector<HTMLElement>("[data-readout-expression]");
+    const resultEl = root.querySelector<HTMLOutputElement>("[data-readout-result]");
+    const feedbackEl = root.querySelector<HTMLElement>("[data-copy-feedback]");
+
+    let displayed = { appearance: "liquid-glass", selected: 0 };
+    let requested = { ...displayed };
+    let preloaded = false;
+
+    const ensureImageLoaded = async (image: HTMLImageElement) => {
+      const src = image.dataset.src;
+      if (src && !image.getAttribute("src")) {
+        image.src = src;
+      }
+      try {
+        await image.decode();
+      } catch {
+        // Ignore speculative preload errors; clicks retry decode directly.
+      }
+    };
+
+    const preloadAlternatePanels = () => {
+      if (preloaded) return;
+      preloaded = true;
+      for (const panel of panels) {
+        if (panel.hidden) void ensureImageLoaded(panel);
+      }
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(preloadAlternatePanels, { timeout: 2500 });
+    } else {
+      globalThis.setTimeout(preloadAlternatePanels, 1500);
+    }
+    root.addEventListener("pointerenter", preloadAlternatePanels, { once: true });
+    root.addEventListener("focusin", preloadAlternatePanels, { once: true });
+
+    const showPreview = async (nextAppearance: string, nextSelected: number) => {
+      const target = panels.find(
+        (img) => img.dataset.panelAppearance === nextAppearance && Number(img.dataset.panelIndex) === nextSelected,
+      );
+      if (!target) return;
+
+      const next = { appearance: nextAppearance, selected: nextSelected };
+      requested = next;
+
+      try {
+        const src = target.dataset.src;
+        if (src && !target.getAttribute("src")) target.src = src;
+        await target.decode();
+      } catch {
+        if (requested === next) requested = { ...displayed };
+        return;
+      }
+
+      if (requested !== next) return;
+
+      displayed = next;
+      if (desktop) desktop.dataset.appearance = nextAppearance;
+
+      for (const panel of panels) {
+        const active = panel === target;
+        panel.hidden = !active;
+        panel.alt = active ? (panel.dataset.alt ?? "") : "";
+      }
+
+      for (const btn of appearanceButtons) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.appearanceOption === nextAppearance));
+      }
+
+      for (const btn of exampleButtons) {
+        const active = Number(btn.dataset.exampleOption) === nextSelected;
+        btn.setAttribute("aria-pressed", String(active));
+        if (active) {
+          if (expressionEl) expressionEl.textContent = btn.dataset.expression ?? "";
+          if (resultEl) resultEl.textContent = btn.dataset.result ?? "";
+        }
+      }
+    };
+
+    for (const btn of appearanceButtons) {
+      btn.addEventListener("click", () => {
+        const nextAppearance = btn.dataset.appearanceOption;
+        if (nextAppearance) void showPreview(nextAppearance, requested.selected);
+      });
+    }
+
+    for (const btn of exampleButtons) {
+      btn.addEventListener("click", () => {
+        if (feedbackEl) feedbackEl.textContent = "";
+        const index = Number(btn.dataset.exampleOption);
+        if (!Number.isNaN(index)) void showPreview(requested.appearance, index);
+      });
+    }
+
+    copyButton?.addEventListener("click", async () => {
+      const activeBtn = exampleButtons[displayed.selected];
+      const text = activeBtn?.dataset.result ?? "";
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (feedbackEl) feedbackEl.textContent = root.dataset.copied ?? "";
+      } catch {
+        if (feedbackEl) feedbackEl.textContent = root.dataset.unavailable ?? "";
+      }
+    });
+  }
+</script>

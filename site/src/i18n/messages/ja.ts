@@ -17,13 +17,20 @@ export const ja: SiteMessages = {
       github: "GitHub",
     },
     footer: {
+      productHeading: "製品",
+      guidesHeading: "ガイドと比較",
+      projectHeading: "プロジェクト",
+      home: "ホーム",
+      download: "ダウンロード",
       releases: "リリース",
       issues: "イシュー",
       license: "MIT ライセンス",
     },
+    breadcrumbLabel: "パンくずリスト",
     breadcrumbHome: "ホーム",
     breadcrumbResources: "リソース",
     articleBack: "リソース",
+    updatedOn: "更新日: {date}",
     relatedPages: "関連ページ",
     downloadEvaBar: "EvaBar をダウンロード",
     onThisPage: "このページの内容",
@@ -34,7 +41,7 @@ export const ja: SiteMessages = {
   home: {
     title: "EvaBar — Mac の無料メニューバー計算機",
     description:
-      "EvaBar（旧 CalcBar2）は、Mac 向けの無料・オープンソースのメニューバー計算機です。グローバルショートカットで呼び出し、Return キーを押すだけで結果をコピーできます。",
+      "EvaBar（旧 CalcBar2）は無料・オープンソースの Mac メニューバー計算機。ショートカットで開き、Return で結果をコピーできます。",
     eyebrow: "計算はサッと。作業は止めない。",
     heading: "メニューバー計算機",
     headingAccent: "Mac のための。",
@@ -60,6 +67,7 @@ export const ja: SiteMessages = {
     appearanceSettings: "外観設定",
     preview: {
       figureLabel: "EvaBar のインタラクティブプレビュー",
+      panelAlt: "Mac 版 EvaBar フローティング計算機（{appearance}）：{expression} = {result}",
       appearanceGroup: "プレビューの外観",
       examplesGroup: "計算例",
       tryExample: "例を試す",
@@ -128,9 +136,18 @@ export const ja: SiteMessages = {
       macsAnswer: "EvaBar には macOS 13 以降が必要です。",
       downloadsFor: "ダウンロードは {chips} 向けに提供されています。",
       macsFallback: "対応する Mac のモデルについては{link}をご覧ください。",
+      freeOfflineQuestion: "EvaBar は無料・オープンソースでオフライン動作しますか？",
+      freeOfflineAnswer:
+        "はい。MIT ライセンスの無料オープンソースで、Mac 上で完全にオフライン動作し、広告やテレメトリはありません。",
+      alwaysOnTopQuestion: "EvaBar をほかのウィンドウの上に常時表示できますか？",
+      alwaysOnTopAnswer:
+        "はい。ロックボタンをクリックすると、表計算やエディタの上に固定できます。詳しくは<a href=\"/guides/floating-calculator/\">フローティング計算機ガイド</a>をご覧ください。",
+      precisionQuestion: "大きな整数や小数の精度はどのように処理されますか？",
+      precisionAnswer:
+        "整数や有限小数に正確な十進演算を用い、<code>0.1 + 0.2</code> や <code>2^53</code> を超える丸め誤差を防ぎます。桁数と区切り記号は<a href=\"/features/#result-format\">設定</a>で調整できます。",
       expressionsQuestion: "式はどのように入力しますか？",
       expressionsAnswer:
-        "小数にはピリオド、関数の引数の区切りにはカンマ、三角関数にはラジアンを使用します。<code>avg(12,18,24)</code> や <code>sin(pi / 2)</code> を試してみてください。使用できる関数は <strong>f</strong> パネルで確認できます。",
+        "小数にはピリオド、関数の引数の区切りにはカンマ、三角関数にはラジアンを使用します。<code>avg(12,18,24)</code> や <code>sin(pi / 2)</code> を試してみてください。<strong>f</strong> パネルまたは<a href=\"/guides/calculator-expressions/\">関数リファレンス</a>で確認できます。",
       languagesQuestion: "どの言語に対応していますか？",
       languagesAnswer:
         "EvaBar はデフォルトでシステム言語に合わせて表示されます。設定で{languages}から選択できます。",
@@ -233,7 +250,7 @@ export const ja: SiteMessages = {
 
 Appleシリコン搭載の Mac では、CalcBar 1.6 は Intel ビルドを実行するために Rosetta に依存しています。Apple によると、macOS 28 以降、Rosetta は一部の古いゲームでのみ利用できるようになります。この方針により、CalcBar 1.6 は Appleシリコン搭載の Mac で動作しなくなると見込まれます。
 
-<p class="resource-source"><a href="https://support.apple.com/en-us/102527">Rosetta と Intel ベースのアプリに関する Apple の説明</a>。</p>
+<p class="resource-source"><a href="https://support.apple.com/ja-jp/102527">Rosetta と Intel ベースのアプリに関する Apple の説明</a>。</p>
 
 ## Mac で EvaBar をセットアップする
 
@@ -259,7 +276,7 @@ Appleシリコン搭載の Mac では、CalcBar 1.6 は Intel ビルドを実行
 | 計算 | 数式と、通貨・温度・長さなどの換算。 | <code>avg()</code> や <code>log()</code> などの関数を使った数式。<kbd>Return</kbd> を押すと結果をコピーできます。 |
 | 導入 | macOS に標準搭載。 | macOS 13 以降向けの無料オープンソースアプリ。 |
 
-<p class="resource-source"><a href="https://support.apple.com/en-us/guide/mac-help/mchldd6ba066/mac">Spotlight での計算と換算</a>に関する Apple のガイドをご覧ください。</p>
+<p class="resource-source"><a href="https://support.apple.com/ja-jp/guide/mac-help/mchldd6ba066/mac">Spotlight での計算と換算</a>に関する Apple のガイドをご覧ください。</p>
 
 ## スプレッドシートの行ごとに平均を計算する
 
@@ -268,11 +285,75 @@ Appleシリコン搭載の Mac では、CalcBar 1.6 は Intel ビルドを実行
 結果を入れたいセルをクリックして貼り付けます。固定したパネルは表示されたままなので、式の入力欄をクリックして次の行の測定値を入力できます。
 `,
     },
+    appleCalculator: {
+      title: "Mac 標準の計算機と EvaBar の比較",
+      heading: "Mac 標準の計算機 vs. EvaBar",
+      description:
+        "macOS 標準の計算機アプリと EvaBar を、グローバルショートカット、最前面固定、メニューバー常駐、正確な十進演算で比較します。",
+      body: `macOS に標準搭載されている「計算機」は、キーパッド操作、科学計算・プログラマモード、単位換算に便利です。一方で、ほかのアプリで作業中にちょっとした式をすぐ計算したいときは、ウィンドウを切り替える手間が作業のリズムを妨げます。
+
+EvaBar はメニューバーに常駐し、どのアプリからでもキーボードショートカットで呼び出して最前面に固定できるため、標準計算機を補完するツールとして活躍します。
+
+## Mac 標準の計算機と EvaBar の比較
+
+| 機能 | macOS 標準の計算機 | EvaBar |
+| --- | --- | --- |
+| 起動方法 | アプリケーション、Dock、Spotlight | グローバルショートカット（<kbd>Control–Shift–スペース</kbd>）またはメニューバーアイコン |
+| 最前面表示 | 通常ウィンドウ（別のアプリをクリックすると背面に移動） | ロックを 1 クリックで常にほかのウィンドウの上に固定 |
+| 入力スタイル | ボタン入力、科学・プログラマモード、計算メモ | 22 以上の関数を備えた 1 行ライブ数式バー |
+| 結果のコピー | <kbd>Command–C</kbd> で手動コピー | <kbd>Return</kbd> キーで書式設定済みの結果を即座にコピー |
+| 数値の書式 | システムの地域設定に準拠 | 小数点以下の桁数（0〜15）と区切り記号を自由に設定 |
+| 価格と対応 | macOS に標準搭載 | 無料・オープンソース（MIT）、オフライン動作、macOS 13 以降 |
+
+## 使い分けのポイント
+
+プログラマモード（16 進・2 進・ビット演算）、通貨や単位の換算、複数行の計算メモを使いたい場合は **macOS 標準の計算機** が適しています。
+
+キーボードショートカットですぐ呼び出し、スプレッドシートやエディタの上に最前面固定し、大きな数値の精度を保ったまま <kbd>Return</kbd> でコピーしたい場合は **EvaBar** が快適です。
+
+## EvaBar を始める
+
+1. Appleシリコンまたは Intel 向けに<a href="/#download">EvaBar をダウンロード</a>します。
+2. どのアプリからでも <kbd>Control–Shift–スペース</kbd> を押し、<code>(480 + 96) / 3</code> と入力して <kbd>Return</kbd> でコピーします。
+3. ロックをクリックして固定します。詳しくは<a href="/features/">すべての機能と設定</a>をご覧ください。
+`,
+    },
+    numiSoulver: {
+      title: "Numi・Soulver の無料代替計算機 — EvaBar",
+      heading: "Numi・Soulver vs. EvaBar",
+      description:
+        "Numi や Soulver などのメモ帳型計算機と、ショートカットで素早く使える無料オープンソースのメニューバー計算機 EvaBar を比較します。",
+      body: `Soulver や Numi のようなメモ帳型の計算機は、変数や自然言語、通貨・単位換算を組み合わせて複数行の計算メモを作成できます。予算の試算や関連する数値の記録に強みがあります。
+
+一方、作業の合間に 1 つの式を素早く正確に計算してクリップボードにコピーしたいだけなら、EvaBar はその高速なループに特化した軽快な無料メニューバー計算機です。
+
+## メモ帳型計算機と EvaBar の比較
+
+| 比較項目 | Numi / Soulver | EvaBar |
+| --- | --- | --- |
+| 主なワークフロー | 変数や自然言語を使う複数行の計算ノート | 即座に計算してコピーする 1 行フローティングバー |
+| 自然言語と換算 | 通貨・タイムゾーン・単位換算に対応 | 数式、正確な十進演算、関数計算に特化 |
+| ウィンドウ表示 | 専用ドキュメントウィンドウ（Soulver はメニューバーモードあり） | 最前面に固定または外側クリックで閉じる小型バー |
+| ショートカットとコピー | アプリ設定に依存 | 標準ショートカット（<kbd>Control–Shift–スペース</kbd>）＋ <kbd>Return</kbd> で即コピー |
+| 価格とライセンス | Soulver は有料、Numi はオープンソース＋有料ビルド/拡張 | MIT ライセンスの完全無料オープンソース |
+| デザイン | 独自のメモ帳 UI | ネイティブ AppKit、macOS 26+ Liquid Glass、10 種のアイコンと 10 言語 |
+
+## ワークフローに合った選び方
+
+前の行の結果を参照する複数行計算や、英語などでの単位・通貨換算をよく使うなら **Soulver** や **Numi** が向いています。
+
+完全無料・オープンソースで画面を邪魔せず、ショートカットひとつで正確な十進計算をしてすぐ貼り付けたいなら **EvaBar** が最適です。
+
+## EvaBar を試す
+
+<a href="/#download">macOS 13 以降向けに EvaBar をダウンロード</a>するか、<a href="/guides/calculator-expressions/">式と関数の完全リファレンス</a>をご覧ください。
+`,
+    },
     floating: {
       title: "Mac でフローティング計算機を使う方法 — EvaBar",
       heading: "Mac でフローティング計算機を使う方法",
       description:
-        "Control–Shift–スペースで EvaBar を開き、フローティング計算機をほかの Mac のウィンドウの上に固定し、Return キーで結果をコピーする方法を紹介します。",
+        "Control–Shift–スペースで EvaBar を開き、フローティング計算機をウィンドウ上に固定して Return でコピーする手順を紹介。",
       figureAlt: "Liquid Glass 外観の EvaBar フローティング計算機",
       body: `## キーボードショートカットで計算機を開く
 
@@ -309,7 +390,7 @@ macOS が<strong>アプリが壊れているため開けない</strong>と表示
 
 新しいコピーでも開けない場合は、macOS のバージョンと Mac のプロセッサを添えて<a href="https://github.com/MichaelChene/EvaBar/issues">問題を報告してください</a>。
 
-<p class="resource-source"><a href="https://support.apple.com/en-us/102445">Mac でアプリを開く方法に関する Apple のガイダンス</a>。</p>
+<p class="resource-source"><a href="https://support.apple.com/ja-jp/102445">Mac でアプリを開く方法に関する Apple のガイダンス</a>。</p>
 
 </section>
 `,
@@ -336,13 +417,26 @@ macOS が<strong>アプリが壊れているため開けない</strong>と表示
 
 正弦の例では、<code>30 * pi / 180</code> で 30 度をラジアンに変換しています。<code>sin()</code>、<code>cos()</code>、<code>tan()</code> に度単位の角度を渡すときは、同じように変換してください。
 
-## アプリ内で関数を探す
+## 演算子と関数の完全リファレンス
 
-上記の例以外の関数が必要な場合は、<strong>f</strong> パネルを開いて組み込みのリファレンスを確認してください。<code>avg()</code> のほかにも、リスト内の最小値と最大値を求める <code>min()</code> と <code>max()</code> があります。最も近い整数に丸める <code>round()</code>、切り捨てと切り上げを行う <code>floor()</code> と <code>ceil()</code> も利用できます。
+EvaBar 内の **f** パネルからいつでも一覧を確認できます。
+
+| カテゴリ | 構文 | 説明 |
+| --- | --- | --- |
+| 演算子 | <code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code> <code>^</code> | 加算、減算、乗算、除算、剰余、累乗 |
+| 算術・定数 | <code>abs(x)</code> <code>sqrt(x)</code> <code>pow(x,y)</code> <code>mod(x,y)</code> <code>ln(x)</code> <code>log(x,y)</code> <code>pi</code> | 絶対値、平方根、累乗、剰余、自然対数、底指定の対数、円周率 π |
+| 統計・丸め | <code>min(x,y,...)</code> <code>max(x,y,...)</code> <code>avg(x,y,...)</code> <code>round(x)</code> <code>floor(x)</code> <code>ceil(x)</code> | 最小値、最大値、平均値、四捨五入、切り捨て、切り上げ |
+| 三角関数（ラジアン） | <code>sin(x)</code> <code>cos(x)</code> <code>tan(x)</code> <code>arcsin(x)</code> <code>arccos(x)</code> <code>arctan(x)</code> <code>atan2(y,x)</code> | 三角関数・逆三角関数（<code>asin</code>、<code>acos</code>、<code>atan</code> も利用可） |
+
+## 正確な十進演算と記号の貼り付け
+
+EvaBar は有限小数と大きな整数に対して正確な十進演算を行うため、<code>0.1 + 0.2</code> は <strong>0.3</strong>、<code>9007199254740992 + 1</code> は丸められず <strong>9,007,199,254,740,993</strong> になります。
+
+<code>×</code>、<code>÷</code>、<code>−</code>、<code>π</code> を含む式や <code>1.5e6</code> のような指数表記もそのまま貼り付けられます。
 
 ## コピーする結果の書式を整える
 
-答えが出たら、<kbd>Return</kbd> を押してコピーします。スプレッドシートやレポート用に特定の書式が必要な場合は、<strong>… → 設定</strong>を開き、小数点以下の桁数、小数点記号、桁区切り記号を設定します。この書式は、表示される結果とコピーされる結果の両方に適用されます。結果がコンマで表示される場合でも、式に小数を入力するときはピリオドを使ってください。
+答えが出たら、<kbd>Return</kbd> を押してコピーします。スプレッドシートやレポート用に特定の書式が必要な場合は、<strong>… → 設定</strong>を開き、小数点以下の桁数（0〜15）、小数点記号、桁区切り記号を設定します。この書式は、表示される結果とコピーされる結果の両方に適用されます。結果がコンマで表示される場合でも、式に小数を入力するときはピリオドを使ってください。詳しくは<a href="/features/#result-format">結果の書式設定</a>をご覧ください。
 `,
     },
   },

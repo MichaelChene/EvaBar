@@ -11,7 +11,7 @@ type GitHubRelease = {
   assets: { name: string; state: string; browser_download_url: string }[];
 };
 
-type MacDownload = { url: string; version: string; releaseUrl: string; prerelease: boolean };
+type MacDownload = { url: string; version: string; releaseUrl: string; prerelease: boolean; publishedAt: string };
 type MacDownloads = { arm64?: MacDownload; intel?: MacDownload };
 
 const githubToken = process.env.GITHUB_TOKEN?.trim();
@@ -63,6 +63,7 @@ async function loadMacDownloads(): Promise<MacDownloads | null> {
         version: release.tag_name,
         releaseUrl: release.html_url,
         prerelease: release.prerelease,
+        publishedAt: release.published_at,
       };
       if (!arm64 && arm64Asset) {
         arm64 = { url: arm64Asset.browser_download_url, ...releaseDetails };

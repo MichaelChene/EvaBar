@@ -17,13 +17,20 @@ export const ko: SiteMessages = {
       github: "GitHub",
     },
     footer: {
+      productHeading: "제품",
+      guidesHeading: "가이드 및 비교",
+      projectHeading: "프로젝트",
+      home: "홈",
+      download: "다운로드",
       releases: "릴리스",
       issues: "이슈",
       license: "MIT 라이선스",
     },
+    breadcrumbLabel: "이동 경로",
     breadcrumbHome: "홈",
     breadcrumbResources: "리소스",
     articleBack: "리소스",
+    updatedOn: "업데이트: {date}",
     relatedPages: "관련 페이지",
     downloadEvaBar: "EvaBar 다운로드",
     onThisPage: "이 페이지의 내용",
@@ -60,6 +67,7 @@ export const ko: SiteMessages = {
     appearanceSettings: "모양 설정",
     preview: {
       figureLabel: "EvaBar 대화형 미리보기",
+      panelAlt: "Mac용 EvaBar 플로팅 계산기({appearance}): {expression} = {result}",
       appearanceGroup: "미리보기 모양",
       examplesGroup: "계산 예시",
       tryExample: "예시 사용해 보기",
@@ -127,9 +135,18 @@ export const ko: SiteMessages = {
       macsAnswer: "EvaBar를 사용하려면 macOS 13 이상이 필요합니다.",
       downloadsFor: "{chips} Mac용 다운로드를 제공합니다.",
       macsFallback: "지원되는 Mac 모델은 {link}에서 확인하세요.",
+      freeOfflineQuestion: "EvaBar는 무료 오픈 소스이며 오프라인으로 동작하나요?",
+      freeOfflineAnswer:
+        "네. EvaBar는 MIT 라이선스의 무료 오픈 소스이며 Mac에서 완전히 오프라인으로 실행되고 광고나 원격 측정이 없습니다.",
+      alwaysOnTopQuestion: "EvaBar를 다른 창 위에 항상 고정할 수 있나요?",
+      alwaysOnTopAnswer:
+        "네. 자물쇠 버튼을 클릭하면 스프레드시트나 편집기 위에 플로팅 계산기를 고정할 수 있습니다. 자세한 내용은 <a href=\"/guides/floating-calculator/\">플로팅 계산기 가이드</a>를 참고하세요.",
+      precisionQuestion: "EvaBar는 큰 수와 소수 정밀도를 어떻게 처리하나요?",
+      precisionAnswer:
+        "정수와 유한 소수에 정확한 십진 연산을 사용해 <code>0.1 + 0.2</code>나 <code>2^53</code> 이상의 부동소수점 반올림 오차를 피합니다. 자릿수와 구분 기호는 <a href=\"/features/#result-format\">환경설정</a>에서 조정하세요.",
       expressionsQuestion: "수식은 어떻게 작성하나요?",
       expressionsAnswer:
-        "소수는 마침표로 표기하고, 함수 인수는 쉼표로 구분하며, 삼각함수는 라디안을 사용합니다. <code>avg(12,18,24)</code> 또는 <code>sin(pi / 2)</code>를 사용해 보세요. <strong>f</strong> 패널을 열면 사용 가능한 함수를 볼 수 있습니다.",
+        "소수는 마침표로 표기하고, 함수 인수는 쉼표로 구분하며, 삼각함수는 라디안을 사용합니다. <code>avg(12,18,24)</code> 또는 <code>sin(pi / 2)</code>를 사용해 보세요. <strong>f</strong> 패널이나 <a href=\"/guides/calculator-expressions/\">수식 참조</a>에서 전체 함수를 확인하세요.",
       languagesQuestion: "어떤 언어를 지원하나요?",
       languagesAnswer: "EvaBar는 기본적으로 시스템 언어를 따릅니다. 환경설정에서 {languages} 중에서 선택하세요.",
       languagesList:
@@ -143,7 +160,7 @@ export const ko: SiteMessages = {
     title: "EvaBar 기능 — 메뉴 막대 아이콘과 전역 단축키",
     heading: "EvaBar 기능 및 환경설정",
     description:
-      "EvaBar에서 Liquid Glass를 켜거나 끄는 방법, 메뉴 막대 아이콘을 변경하거나 가리는 방법, 키보드 단축키와 숫자 형식을 설정하는 방법을 알아보세요.",
+      "EvaBar의 Liquid Glass 전환, 메뉴 막대 아이콘 변경·가리기, 전역 단축키와 숫자 형식 설정 방법을 알아보세요.",
     toc: {
       appearance: "모양",
       menuBarIcon: "메뉴 막대 아이콘",
@@ -210,7 +227,7 @@ export const ko: SiteMessages = {
       title: "Mac용 CalcBar 1.6 대안 — EvaBar",
       heading: "CalcBar 1.6과 EvaBar 비교",
       description:
-        "CalcBar 1.6과 EvaBar를 가격, macOS 호환성, 큰 수 정밀도, 긴 결과, 인터페이스 언어, Liquid Glass 측면에서 비교합니다.",
+        "CalcBar 1.6과 EvaBar를 가격, macOS 호환성, 큰 수 정밀도, 지원 언어, Liquid Glass 측면에서 비교합니다.",
       body: `작업 중 빠른 계산을 위해 CalcBar 1.6을 사용하고 있다면 EvaBar가 익숙하게 느껴질 것입니다. 두 앱 모두 단축키로 계산기를 열고, 수식을 입력하고, 패널을 다른 창 위에 고정할 수 있습니다. macOS 업그레이드를 계획하고 있다면 Mac에서 실행할 수 있는 빌드를 확인하세요.
 
 ## 주요 차이점
@@ -231,7 +248,7 @@ export const ko: SiteMessages = {
 
 Apple silicon Mac에서 CalcBar 1.6은 Intel 빌드를 실행하기 위해 Rosetta에 의존합니다. Apple에 따르면 macOS 28부터 Rosetta는 일부 오래된 게임에만 제공됩니다. 이 정책에 따라 CalcBar 1.6은 Apple silicon에서 더 이상 실행되지 않을 것으로 예상됩니다.
 
-<p class="resource-source">Rosetta와 Intel 기반 앱에 관한 <a href="https://support.apple.com/en-us/102527">Apple의 안내</a>.</p>
+<p class="resource-source">Rosetta와 Intel 기반 앱에 관한 <a href="https://support.apple.com/ko-kr/102527">Apple의 안내</a>.</p>
 
 ## Mac에서 EvaBar 설정하기
 
@@ -257,7 +274,7 @@ Apple silicon Mac에서 CalcBar 1.6은 Intel 빌드를 실행하기 위해 Roset
 | 계산 | 통화, 온도, 길이 등의 변환과 수학 수식 | <code>avg()</code>, <code>log()</code> 같은 함수를 지원하는 수학 수식. <kbd>Return</kbd>을 눌러 결과를 복사합니다. |
 | 설정 | macOS에 내장 | macOS 13 이상을 지원하는 무료 오픈 소스 앱 |
 
-<p class="resource-source">Spotlight의 계산 및 변환에 관한 <a href="https://support.apple.com/en-us/guide/mac-help/mchldd6ba066/mac">Apple 안내서</a>를 참조하세요.</p>
+<p class="resource-source">Spotlight의 계산 및 변환에 관한 <a href="https://support.apple.com/ko-kr/guide/mac-help/mchldd6ba066/mac">Apple 안내서</a>를 참조하세요.</p>
 
 ## 스프레드시트의 각 행 평균 계산하기
 
@@ -266,11 +283,75 @@ Apple silicon Mac에서 CalcBar 1.6은 Intel 빌드를 실행하기 위해 Roset
 결과가 필요한 셀을 클릭해 붙여넣으세요. 고정된 패널은 계속 표시되므로 수식 입력란을 다시 클릭해 다음 행의 측정값을 입력할 수 있습니다.
 `,
     },
+    appleCalculator: {
+      title: "Mac 기본 계산기 vs. EvaBar 비교",
+      heading: "Mac 기본 계산기와 EvaBar 비교",
+      description:
+        "macOS 기본 계산기와 EvaBar를 전역 단축키, 항상 위 고정, 메뉴 막대 형태, 정확한 십진 정밀도 측면에서 비교합니다.",
+      body: `macOS 기본 계산기 앱은 키패드 입력, 공학용·프로그래머 모드, 단위 변환에 유용합니다. 하지만 다른 앱에서 작업하다가 수식을 빠르게 계산할 때는 창을 전환하며 포커스를 잃는 과정이 번거롭습니다.
+
+EvaBar는 메뉴 막대에 상주하는 키보드 중심 플로팅 계산기로, 어느 앱에서나 단축키로 열고 작업 창 위에 고정할 수 있어 기본 계산기를 보완합니다.
+
+## macOS 기본 계산기와 EvaBar 비교
+
+| 기능 | macOS 기본 계산기 | EvaBar |
+| --- | --- | --- |
+| 실행 방식 | 응용 프로그램, Dock, Spotlight | 전역 단축키(<kbd>Control–Shift–스페이스</kbd>) 또는 메뉴 막대 아이콘 |
+| 항상 위 고정 | 일반 창으로, 다른 앱을 클릭하면 뒤로 이동 | 자물쇠 클릭 한 번으로 모든 창 위에 고정 |
+| 입력 방식 | 버튼 키패드, 공학·프로그래머 모드, 수학 메모 | 22개 이상 함수를 지원하는 한 줄 실시간 수식 바 |
+| 결과 복사 | <kbd>Command–C</kbd>로 직접 복사 | <kbd>Return</kbd> 키로 서식 적용 결과를 즉시 복사 |
+| 숫자 형식 | 시스템 지역 설정 따름 | 소수 자릿수(0~15) 및 구분 기호 사용자 지정 |
+| 가격 및 지원 | macOS 기본 포함 | 무료 오픈 소스(MIT), 오프라인, macOS 13+ |
+
+## 상황에 맞는 선택
+
+프로그래머 모드(16진수·2진수·비트 연산), 통화·단위 변환 또는 여러 줄 수학 메모가 필요하면 **macOS 기본 계산기**가 적합합니다.
+
+단축키로 즉시 열어 스프레드시트나 편집기 위에 고정하고, 큰 수의 정밀도를 유지한 채 <kbd>Return</kbd>으로 복사하고 싶다면 **EvaBar**가 훨씬 빠릅니다.
+
+## EvaBar 시작하기
+
+1. Apple silicon 또는 Intel용 <a href="/#download">EvaBar를 다운로드</a>하세요.
+2. 어떤 앱에서나 <kbd>Control–Shift–스페이스</kbd>를 눌러 <code>(480 + 96) / 3</code>을 입력하고 <kbd>Return</kbd>으로 복사하세요.
+3. 자물쇠로 패널을 고정하거나 <a href="/features/">전체 기능과 환경설정</a>을 확인해 보세요.
+`,
+    },
+    numiSoulver: {
+      title: "무료 Numi·Soulver 대안 Mac 계산기 — EvaBar",
+      heading: "Numi·Soulver와 EvaBar 비교",
+      description:
+        "메모장형 계산기 Numi·Soulver와 단축키로 빠르게 쓰는 무료 오픈 소스 메뉴 막대 계산기 EvaBar를 비교합니다.",
+      body: `Soulver와 Numi 같은 메모장형 계산기는 변수, 자연어 문장, 통화·단위 변환을 포함한 여러 줄 계산 문서를 작성하는 데 강점이 있습니다.
+
+반면 작업 중 한 줄 수식을 정확하게 계산해 바로 복사하는 가볍고 무료인 메뉴 막대 계산기를 원한다면, EvaBar는 바로 그 빠른 워크플로에 집중합니다.
+
+## 메모장형 계산기와 EvaBar 비교
+
+| 항목 | Numi / Soulver | EvaBar |
+| --- | --- | --- |
+| 핵심 워크플로 | 변수와 자연어를 지원하는 여러 줄 계산 메모장 | 즉석 계산용 한 줄 플로팅 메뉴 막대 계산기 |
+| 자연어·단위 변환 | 통화, 시간대, 단위 변환 지원 | 수학 수식, 정확한 십진 연산, 함수에 집중 |
+| 창 형태 | 별도 문서 창(Soulver는 메뉴 막대 모드 지원) | 다른 창 위에 고정하거나 바깥 클릭으로 닫는 소형 바 |
+| 단축키와 복사 | 앱 설정에 따라 다름 | 내장 전역 단축키(<kbd>Control–Shift–스페이스</kbd>), <kbd>Return</kbd> 즉시 복사 |
+| 가격과 라이선스 | Soulver 유료, Numi 오픈 소스(유료 빌드·확장 포함) | MIT 라이선스 완전 무료 오픈 소스 |
+| 디자인 | 전용 메모장 UI | 네이티브 AppKit, macOS 26+ Liquid Glass, 아이콘 10종, 10개 언어 |
+
+## 워크플로에 맞는 도구 고르기
+
+이전 줄의 합계를 참조하는 여러 줄 시트나 자연어 통화·단위 변환이 필요하다면 **Soulver** 또는 **Numi**가 잘 맞습니다.
+
+비용 없이 오픈 소스로 가볍게 쓰고, 단축키로 불러와 정확한 십진 결과를 곧바로 클립보드에 복사하고 싶다면 **EvaBar**를 선택해 보세요.
+
+## EvaBar 바로 사용해 보기
+
+<a href="/#download">macOS 13+용 EvaBar를 다운로드</a>하거나 <a href="/guides/calculator-expressions/">전체 수식 및 함수 참조</a>를 살펴보세요.
+`,
+    },
     floating: {
       title: "Mac에서 플로팅 계산기 사용하는 방법 — EvaBar",
       heading: "Mac에서 플로팅 계산기 사용하는 방법",
       description:
-        "Control–Shift–스페이스로 EvaBar를 열고, 플로팅 계산기를 다른 Mac 창 위에 고정한 뒤 Return을 눌러 결과를 복사하는 방법을 알아보세요.",
+        "Control–Shift–스페이스로 EvaBar를 열고, 플로팅 계산기를 창 위에 고정해 Return으로 결과를 복사하세요.",
       figureAlt: "Liquid Glass 모양이 적용된 EvaBar의 플로팅 계산기",
       body: `## 키보드 단축키로 계산기 열기
 
@@ -307,7 +388,7 @@ macOS에서 앱이 <strong>손상되어 열 수 없다</strong>는 메시지가 
 
 새 사본도 열리지 않으면 macOS 버전과 Mac 프로세서를 함께 적어 <a href="https://github.com/MichaelChene/EvaBar/issues">문제를 신고</a>해 주세요.
 
-<p class="resource-source">Mac에서 앱을 여는 방법에 관한 <a href="https://support.apple.com/en-us/102445">Apple의 안내</a>.</p>
+<p class="resource-source">Mac에서 앱을 여는 방법에 관한 <a href="https://support.apple.com/ko-kr/102445">Apple의 안내</a>.</p>
 
 </section>
 `,
@@ -334,13 +415,26 @@ macOS에서 앱이 <strong>손상되어 열 수 없다</strong>는 메시지가 
 
 사인 예시에서 <code>30 * pi / 180</code>은 30도를 라디안으로 변환합니다. <code>sin()</code>, <code>cos()</code>, <code>tan()</code>에 각도를 도 단위로 전달할 때는 항상 같은 변환을 사용하세요.
 
-## 앱에서 함수 찾기
+## 전체 연산자 및 함수 참조
 
-위 예시 외의 함수가 필요하면 <strong>f</strong> 패널을 열어 내장 참조를 확인하세요. <code>avg()</code>와 함께 목록에서 가장 작은 값과 가장 큰 값을 구하는 <code>min()</code>, <code>max()</code>도 있습니다. 가장 가까운 정수로 반올림하려면 <code>round()</code>를, 내림과 올림에는 각각 <code>floor()</code>와 <code>ceil()</code>을 사용하세요.
+EvaBar의 **f** 패널에서 언제든 전체 목록을 볼 수 있습니다.
+
+| 분류 | 구문 | 설명 |
+| --- | --- | --- |
+| 연산자 | <code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code> <code>^</code> | 덧셈, 뺄셈, 곱셈, 나눗셈, 나머지, 거듭제곱 |
+| 산술 및 상수 | <code>abs(x)</code> <code>sqrt(x)</code> <code>pow(x,y)</code> <code>mod(x,y)</code> <code>ln(x)</code> <code>log(x,y)</code> <code>pi</code> | 절댓값, 제곱근, 거듭제곱, 나머지, 자연로그, 밑 지정 로그, 원주율 π |
+| 통계 및 반올림 | <code>min(x,y,...)</code> <code>max(x,y,...)</code> <code>avg(x,y,...)</code> <code>round(x)</code> <code>floor(x)</code> <code>ceil(x)</code> | 최솟값, 최댓값, 평균, 반올림, 내림, 올림 |
+| 삼각함수(라디안) | <code>sin(x)</code> <code>cos(x)</code> <code>tan(x)</code> <code>arcsin(x)</code> <code>arccos(x)</code> <code>arctan(x)</code> <code>atan2(y,x)</code> | 삼각 및 역삼각함수(<code>asin</code>, <code>acos</code>, <code>atan</code> 지원) |
+
+## 정확한 십진 연산과 기호 붙여넣기
+
+EvaBar는 유한 소수와 큰 정수에 정확한 십진 연산을 적용하므로 <code>0.1 + 0.2</code>는 <strong>0.3</strong>, <code>9007199254740992 + 1</code>은 반올림 없이 <strong>9,007,199,254,740,993</strong>으로 계산됩니다.
+
+<code>×</code>, <code>÷</code>, <code>−</code>, <code>π</code> 기호나 <code>1.5e6</code> 같은 지수 표기도 그대로 붙여넣을 수 있습니다.
 
 ## 복사한 결과의 형식 지정
 
-결과가 나오면 <kbd>Return</kbd>을 눌러 복사하세요. 스프레드시트나 보고서에 특정 형식이 필요하면 <strong>… → 환경설정</strong>을 열어 소수 자릿수와 소수 구분 기호, 자릿수 구분 기호를 설정하세요. 이 형식은 표시되는 결과와 복사되는 결과에 모두 적용됩니다. 결과가 쉼표로 표시되더라도 수식에 소수를 입력할 때는 계속 마침표를 사용하세요.
+결과가 나오면 <kbd>Return</kbd>을 눌러 복사하세요. 스프레드시트나 보고서에 특정 형식이 필요하면 <strong>… → 환경설정</strong>을 열어 소수 자릿수(0~15)와 소수 구분 기호, 자릿수 구분 기호를 설정하세요. 이 형식은 표시되는 결과와 복사되는 결과에 모두 적용됩니다. 결과가 쉼표로 표시되더라도 수식에 소수를 입력할 때는 계속 마침표를 사용하세요. 자세한 내용은 <a href="/features/#result-format">결과 형식 환경설정</a>을 확인하세요.
 `,
     },
   },

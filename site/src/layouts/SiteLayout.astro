@@ -1,12 +1,13 @@
 ---
-import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
+import geistLatinUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import "../styles.css";
 import { ChevronDown, CodeXml, Globe2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { locales, localizedPath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n";
+import { locales, localizedPath, type Locale } from "@/i18n/config";
+import { articleKeys, pageRoutes } from "@/i18n/routes";
 import { releasesUrl, repositoryUrl } from "@/lib/release";
+import { authorUrl, getShareImagePath } from "@/lib/seo";
 
 interface Props {
   locale: Locale;
@@ -15,15 +16,31 @@ interface Props {
   /** The English canonical path used as the base for every localized URL. */
   path: string;
   structuredData?: Record<string, unknown>;
+  ogType?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
+  noindex?: boolean;
 }
 
-const { locale, title, description, path, structuredData } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  path,
+  structuredData,
+  ogType,
+  publishedTime,
+  modifiedTime,
+  noindex = false,
+} = Astro.props;
+
 const messages = getMessages(locale);
 const copy = messages.common;
 const canonical = new URL(localizedPath(locale, path), Astro.site).href;
-const shareImage = new URL("/images/evabar-social.jpg", Astro.site).href;
+const shareImage = new URL(getShareImagePath(locale), Astro.site).href;
 const isHome = path === "/";
 const isLandingPage = isHome || path === "/features/";
+const resolvedOgType = ogType ?? (isLandingPage ? "website" : "article");
 const homeHref = localizedPath(locale, "/");
 const alternates = locales.map((alternate) => ({
   locale: alternate,
@@ -31,6 +48,10 @@ const alternates = locales.map((alternate) => ({
 }));
 const defaultHref = new URL(path, Astro.site).href;
 const ogLocaleAlternates = locales.filter((alternate) => alternate.code !== locale.code);
+const footerArticles = articleKeys.map((key) => ({
+  path: localizedPath(locale, pageRoutes[key]),
+  heading: messages.articles[key].heading,
+}));
 ---
 <!doctype html>
 <html lang={locale.htmlLang}>
@@ -40,20 +61,22 @@ const ogLocaleAlternates = locales.filter((alternate) => alternate.code !== loca
     <meta name="description" content={description} />
     <meta
       name="robots"
-      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      content={noindex
+        ? "noindex, follow"
+        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
     />
     <meta name="author" content={copy.author} />
     <meta name="application-name" content="EvaBar" />
     <meta name="apple-mobile-web-app-title" content="EvaBar" />
     <meta name="theme-color" content="#120f12" />
-    <link rel="canonical" href={canonical} />
-    {alternates.map((alternate) => (
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && alternates.map((alternate) => (
       <link rel="alternate" hreflang={alternate.locale.htmlLang} href={alternate.href} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={defaultHref} />
-    <meta property="og:type" content={isLandingPage ? "website" : "article"} />
+    {!noindex && <link rel="alternate" hreflang="x-default" href={defaultHref} />}
+    <meta property="og:type" content={resolvedOgType} />
     <meta property="og:site_name" content="EvaBar" />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={shareImage} />
@@ -62,18 +85,32 @@ const ogLocaleAlternates = locales.filter((alternate) => alternate.code !== loca
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={copy.shareImageAlt} />
     <meta property="og:locale" content={locale.ogLocale} />
-    {ogLocaleAlternates.map((alternate) => (
+    {!noindex && ogLocaleAlternates.map((alternate) => (
       <meta property="og:locale:alternate" content={alternate.ogLocale} />
     ))}
+    {resolvedOgType === "article" && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {resolvedOgType === "article" && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+    {resolvedOgType === "article" && (
+      <meta property="article:author" content={authorUrl} />
+    )}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImage} />
     <meta name="twitter:image:alt" content={copy.shareImageAlt} />
-    <link rel="icon" type="image/png" sizes="256x256" href="/images/evabar-icon.png" />
-    <link rel="apple-touch-icon" href="/images/evabar-icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href={geistLatinUrl} crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/images/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
     <title>{title}</title>
-    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />}
+    {structuredData && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+    )}
   </head>
   <body id="top">
     <a class="skip-link" href="#main">{copy.skipToContent}</a>
@@ -102,10 +139,10 @@ const ogLocaleAlternates = locales.filter((alternate) => alternate.code !== loca
               {locales.map((alternate) => (
                 <li>
                   <a
-                    href={localizedPath(alternate, path)}
+                    href={localizedPath(alternate, noindex ? "/" : path)}
                     hreflang={alternate.htmlLang}
                     lang={alternate.htmlLang}
-                    aria-current={alternate.code === locale.code ? "page" : undefined}
+                    aria-current={!noindex && alternate.code === locale.code ? "page" : undefined}
                   >
                     {alternate.label}
                   </a>
@@ -123,34 +160,58 @@ const ogLocaleAlternates = locales.filter((alternate) => alternate.code !== loca
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="shell footer-inner">
-        <a class="brand" href={homeHref} aria-label={copy.homeLabel}>
-          <img src="/images/evabar-icon.png" alt="" width="30" height="30" />
-          <span>Eva<span class="brand-divider" aria-hidden="true"></span>Bar</span>
-        </a>
-        <nav aria-label={copy.footerNavLabel}>
-          <a href={releasesUrl}>{copy.footer.releases}</a>
-          <a href={`${repositoryUrl}/issues`}>{copy.footer.issues}</a>
-          <a href={`${repositoryUrl}/blob/main/LICENSE`}>{copy.footer.license}</a>
+      <div class="shell footer-layout">
+        <div class="footer-brand">
+          <a class="brand" href={homeHref} aria-label={copy.homeLabel}>
+            <img src="/images/evabar-icon.png" alt="" width="30" height="30" loading="lazy" decoding="async" />
+            <span>Eva<span class="brand-divider" aria-hidden="true"></span>Bar</span>
+          </a>
+        </div>
+        <nav class="footer-columns" aria-label={copy.footerNavLabel}>
+          <div class="footer-column">
+            <h2>{copy.footer.productHeading}</h2>
+            <ul>
+              <li><a href={homeHref}>{copy.footer.home}</a></li>
+              <li><a href={localizedPath(locale, pageRoutes.features)}>{copy.nav.features}</a></li>
+              <li><a href={localizedPath(locale, "/#download")}>{copy.footer.download}</a></li>
+              <li><a href={localizedPath(locale, "/#quick-start")}>{copy.nav.quickStart}</a></li>
+            </ul>
+          </div>
+          <div class="footer-column">
+            <h2>{copy.footer.guidesHeading}</h2>
+            <ul>
+              {footerArticles.map((article) => (
+                <li><a href={article.path}>{article.heading}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div class="footer-column">
+            <h2>{copy.footer.projectHeading}</h2>
+            <ul>
+              <li><a href={repositoryUrl}>{copy.nav.github}</a></li>
+              <li><a href={releasesUrl}>{copy.footer.releases}</a></li>
+              <li><a href={`${repositoryUrl}/issues`}>{copy.footer.issues}</a></li>
+              <li><a href={`${repositoryUrl}/blob/main/LICENSE`}>{copy.footer.license}</a></li>
+            </ul>
+          </div>
         </nav>
       </div>
     </footer>
+    <script>
+      const languageMenu = document.querySelector<HTMLDetailsElement>(".language-menu");
+      if (languageMenu) {
+        document.addEventListener("click", (event) => {
+          if (languageMenu.open && event.target instanceof Node && !languageMenu.contains(event.target)) {
+            languageMenu.open = false;
+          }
+        });
+        languageMenu.addEventListener("keydown", (event) => {
+          if (languageMenu.open && event.key === "Escape") {
+            languageMenu.open = false;
+            languageMenu.querySelector("summary")?.focus();
+          }
+        });
+      }
+    </script>
   </body>
 </html>
-
-<script>
-  const languageMenu = document.querySelector<HTMLDetailsElement>(".language-menu");
-  if (languageMenu) {
-    document.addEventListener("click", (event) => {
-      if (languageMenu.open && event.target instanceof Node && !languageMenu.contains(event.target)) {
-        languageMenu.open = false;
-      }
-    });
-    languageMenu.addEventListener("keydown", (event) => {
-      if (languageMenu.open && event.key === "Escape") {
-        languageMenu.open = false;
-        languageMenu.querySelector("summary")?.focus();
-      }
-    });
-  }
-</script>

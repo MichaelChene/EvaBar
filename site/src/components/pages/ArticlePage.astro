@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import screenshot from "../../../../docs/images/evabar-liquid-glass.png";
 import { getMessages } from "@/i18n";
 import { type Locale } from "@/i18n/config";
@@ -15,9 +16,16 @@ const { locale, page } = Astro.props;
 const messages = getMessages(locale);
 const article = messages.articles[page];
 const figureAlt = "figureAlt" in article ? article.figureAlt : messages.common.screenshotAlt;
-const figure = page === "floating"
-  ? `<figure class="resource-figure"><img src="${screenshot.src}" width="${screenshot.width}" height="${screenshot.height}" alt="${escapeHtml(figureAlt)}" loading="lazy" /></figure>`
-  : "";
+
+let figure = "";
+if (page === "floating") {
+  const [img800, img1600] = await Promise.all([
+    getImage({ src: screenshot, width: 800, format: "webp", quality: 88 }),
+    getImage({ src: screenshot, width: 1600, format: "webp", quality: 88 }),
+  ]);
+  figure = `<figure class="resource-figure"><img src="${img800.src}" srcset="${img800.src} 800w, ${img1600.src} 1600w" sizes="(max-width: 52rem) calc(100vw - 3rem), 800px" width="${img800.attributes.width}" height="${img800.attributes.height}" alt="${escapeHtml(figureAlt)}" loading="lazy" decoding="async" /></figure>`;
+}
+
 const body = renderMarkdown(article.body, locale).replace("<!-- figure -->", figure);
 ---
 <ResourceArticle locale={locale} page={page}>

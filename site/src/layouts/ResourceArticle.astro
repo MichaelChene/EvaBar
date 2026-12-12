@@ -1,10 +1,23 @@
 ---
-import { ArrowLeft, ArrowRight, LaptopMinimal } from "lucide-react";
+import { ArrowRight, ChevronRight, LaptopMinimal } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getMessages, getResourceMeta } from "@/i18n";
 import { localizedPath, type Locale } from "@/i18n/config";
 import { pageRoutes, resourceKeys, type ResourceKey } from "@/i18n/routes";
-import { repositoryUrl } from "@/lib/release";
+import {
+  buildAuthor,
+  buildBreadcrumbList,
+  buildOrganization,
+  buildSoftwareApplication,
+  buildWebSite,
+  formatDisplayDate,
+  getShareImagePath,
+  organizationId,
+  pageDates,
+  softwareId,
+  websiteId,
+} from "@/lib/seo";
+import { fillPlaceholders } from "@/lib/text";
 import SiteLayout from "./SiteLayout.astro";
 
 interface Props {
@@ -17,91 +30,117 @@ const messages = getMessages(locale);
 const copy = messages.common;
 const meta = getResourceMeta(locale, page);
 const path = pageRoutes[page];
+const dates = pageDates[page];
 const canonical = new URL(localizedPath(locale, path), Astro.site).href;
-const homeUrl = new URL(localizedPath(locale, "/"), Astro.site).href;
-const resourcesUrl = new URL(localizedPath(locale, "/#resources"), Astro.site).href;
-const shareImage = new URL("/images/evabar-social.jpg", Astro.site).href;
-const iconUrl = new URL("/images/evabar-icon.png", Astro.site).href;
+const homeUrl = new URL(localizedPath(locale, pageRoutes.home), Astro.site).href;
+const shareImage = new URL(getShareImagePath(locale), Astro.site).href;
+const isFeatures = page === "features";
+
 const related = resourceKeys
   .filter((key) => key !== page)
   .map((key) => ({ path: localizedPath(locale, pageRoutes[key]), ...getResourceMeta(locale, key) }));
-const software = {
-  "@type": "SoftwareApplication",
-  name: "EvaBar",
-  alternateName: "CalcBar2",
-  applicationCategory: "UtilitiesApplication",
+
+const breadcrumbItems = [
+  { name: copy.breadcrumbHome, item: homeUrl },
+  { name: meta.heading, item: canonical },
+];
+
+const organization = buildOrganization(Astro.site);
+const website = buildWebSite(Astro.site, locale, messages.home.description);
+const software = buildSoftwareApplication({
+  site: Astro.site,
+  locale,
+  description: messages.home.description,
   operatingSystem: copy.operatingSystem,
-  isAccessibleForFree: true,
+  authorName: copy.author,
+});
+const breadcrumb = buildBreadcrumbList(canonical, breadcrumbItems);
+
+const webPageNode = {
+  "@type": "WebPage",
+  "@id": `${canonical}#webpage`,
+  url: canonical,
+  name: meta.title,
+  headline: meta.heading,
+  description: meta.description,
   inLanguage: locale.htmlLang,
-  url: homeUrl,
-  license: `${repositoryUrl}/blob/main/LICENSE`,
-  releaseNotes: `${repositoryUrl}/releases`,
-  offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${repositoryUrl}/releases` },
+  datePublished: dates.published,
+  dateModified: dates.modified,
+  isPartOf: { "@id": websiteId(Astro.site, locale) },
+  about: { "@id": softwareId(Astro.site) },
+  breadcrumb: { "@id": `${canonical}#breadcrumb` },
+  primaryImageOfPage: { "@type": "ImageObject", url: shareImage, width: 1200, height: 630 },
 };
-const publisher = {
-  "@type": "Organization",
-  name: "EvaBar",
-  url: homeUrl,
-  logo: { "@type": "ImageObject", url: iconUrl },
-};
-const breadcrumb = {
-  "@type": "BreadcrumbList",
-  "@id": `${canonical}#breadcrumb`,
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: copy.breadcrumbHome, item: homeUrl },
-    { "@type": "ListItem", position: 2, name: copy.breadcrumbResources, item: resourcesUrl },
-    { "@type": "ListItem", position: 3, name: meta.heading, item: canonical },
-  ],
-};
-const mainEntity = page === "features"
-  ? {
-      "@type": "WebPage",
-      "@id": `${canonical}#webpage`,
-      url: canonical,
-      name: meta.title,
-      headline: meta.heading,
-      description: meta.description,
-      inLanguage: locale.htmlLang,
-      isPartOf: { "@type": "WebSite", name: "EvaBar", url: homeUrl, inLanguage: locale.htmlLang },
-      about: software,
-      breadcrumb: { "@id": `${canonical}#breadcrumb` },
-    }
-  : {
-      "@type": "TechArticle",
-      "@id": `${canonical}#article`,
-      headline: meta.heading,
-      description: meta.description,
-      inLanguage: locale.htmlLang,
-      mainEntityOfPage: canonical,
-      url: canonical,
-      image: shareImage,
-      author: { "@type": "Person", name: copy.author },
-      publisher,
-      about: software,
-      isPartOf: { "@type": "WebSite", name: "EvaBar", url: homeUrl, inLanguage: locale.htmlLang },
-    };
+
+const graph: Record<string, unknown>[] = [organization, website, software, webPageNode, breadcrumb];
+
+if (!isFeatures) {
+  graph.push({
+    "@type": "TechArticle",
+    "@id": `${canonical}#article`,
+    headline: meta.heading,
+    description: meta.description,
+    inLanguage: locale.htmlLang,
+    datePublished: dates.published,
+    dateModified: dates.modified,
+    mainEntityOfPage: { "@id": `${canonical}#webpage` },
+    url: canonical,
+    image: { "@type": "ImageObject", url: shareImage, width: 1200, height: 630 },
+    author: buildAuthor(copy.author),
+    publisher: { "@id": organizationId(Astro.site) },
+    about: { "@id": softwareId(Astro.site) },
+    isPartOf: { "@id": websiteId(Astro.site, locale) },
+  });
+}
+
 const structuredData = {
   "@context": "https://schema.org",
-  "@graph": [mainEntity, breadcrumb],
+  "@graph": graph,
 };
+
+const updatedText = fillPlaceholders(copy.updatedOn, {
+  date: formatDisplayDate(dates.modified, locale.htmlLang),
+});
 ---
-<SiteLayout locale={locale} title={meta.title} description={meta.description} path={path} structuredData={structuredData}>
+<SiteLayout
+  locale={locale}
+  title={meta.title}
+  description={meta.description}
+  path={path}
+  ogType={isFeatures ? "website" : "article"}
+  publishedTime={isFeatures ? undefined : dates.published}
+  modifiedTime={isFeatures ? undefined : dates.modified}
+  structuredData={structuredData}
+>
   <article class="shell resource-article" aria-labelledby="article-title">
     <header class="resource-heading">
-      <a class="resource-back" href={localizedPath(locale, "/#resources")}><ArrowLeft size={16} aria-hidden="true" /> {copy.articleBack}</a>
+      <nav class="resource-breadcrumb" aria-label={copy.breadcrumbLabel}>
+        <ol>
+          <li><a href={localizedPath(locale, pageRoutes.home)}>{copy.breadcrumbHome}</a></li>
+          <li aria-hidden="true"><ChevronRight size={14} /></li>
+          <li aria-current="page"><span>{meta.heading}</span></li>
+        </ol>
+      </nav>
       <h1 id="article-title">{meta.heading}</h1>
       <p>{meta.description}</p>
+      <p class="resource-meta"><time datetime={dates.modified}>{updatedText}</time></p>
     </header>
     <div class="resource-body">
       <slot />
     </div>
     <footer class="resource-footer">
-      <a class={buttonVariants({ size: "lg" })} href={localizedPath(locale, "/#download")}><LaptopMinimal aria-hidden="true" /> {copy.downloadEvaBar}</a>
+      <a class={buttonVariants({ size: "lg" })} href={localizedPath(locale, "/#download")}>
+        <LaptopMinimal aria-hidden="true" /> {copy.downloadEvaBar}
+      </a>
       <nav aria-labelledby="related-title">
         <h2 id="related-title">{copy.relatedPages}</h2>
         <ul>
           {related.map((entry) => (
-            <li><a href={entry.path}>{entry.heading}<ArrowRight size={16} aria-hidden="true" /></a></li>
+            <li>
+              <a href={entry.path}>
+                {entry.heading}<ArrowRight size={16} aria-hidden="true" />
+              </a>
+            </li>
           ))}
         </ul>
       </nav>

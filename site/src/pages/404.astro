@@ -1,0 +1,42 @@
+---
+import { ArrowLeft, LaptopMinimal } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { defaultLocale, locales, localizedPath } from "@/i18n/config";
+import { pageRoutes } from "@/i18n/routes";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+---
+<SiteLayout
+  locale={defaultLocale}
+  title="Page Not Found — EvaBar"
+  description="The requested EvaBar page could not be found. Return to the EvaBar home page, features, or Mac download links."
+  path="/404/"
+  ogType="website"
+  noindex={true}
+>
+  <section class="shell not-found" aria-labelledby="not-found-title">
+    <p class="eyebrow">404</p>
+    <h1 id="not-found-title">Page not found</h1>
+    <p class="not-found-lead">
+      The link may be outdated or misspelled. Return to the EvaBar home page or choose one of the sections below.
+    </p>
+    <div class="hero-actions">
+      <a class={buttonVariants({ size: "lg" })} href={pageRoutes.home}>
+        <ArrowLeft aria-hidden="true" /> EvaBar home
+      </a>
+      <a class={buttonVariants({ size: "lg", variant: "outline" })} href="/#download">
+        <LaptopMinimal aria-hidden="true" /> Download for Mac
+      </a>
+    </div>
+    <nav class="not-found-links" aria-label="Available languages">
+      <ul>
+        {locales.map((locale) => (
+          <li>
+            <a href={localizedPath(locale, pageRoutes.home)} hreflang={locale.htmlLang} lang={locale.htmlLang}>
+              {locale.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+</SiteLayout>

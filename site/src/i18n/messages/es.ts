@@ -17,13 +17,20 @@ export const es: SiteMessages = {
       github: "GitHub",
     },
     footer: {
+      productHeading: "Producto",
+      guidesHeading: "Guías y comparativas",
+      projectHeading: "Proyecto",
+      home: "Inicio",
+      download: "Descargar",
       releases: "Versiones",
       issues: "Problemas",
       license: "Licencia MIT",
     },
+    breadcrumbLabel: "Ruta de navegación",
     breadcrumbHome: "Inicio",
     breadcrumbResources: "Recursos",
     articleBack: "Recursos",
+    updatedOn: "Actualizado: {date}",
     relatedPages: "Páginas relacionadas",
     downloadEvaBar: "Descargar EvaBar",
     onThisPage: "En esta página",
@@ -60,6 +67,7 @@ export const es: SiteMessages = {
     appearanceSettings: "Ajustes de aspecto",
     preview: {
       figureLabel: "Vista previa interactiva de EvaBar",
+      panelAlt: "Calculadora flotante EvaBar en Mac ({appearance}): {expression} = {result}",
       appearanceGroup: "Aspecto de la vista previa",
       examplesGroup: "Ejemplos de cálculo",
       tryExample: "Prueba un ejemplo",
@@ -127,9 +135,18 @@ export const es: SiteMessages = {
       macsAnswer: "EvaBar requiere macOS 13 o posterior.",
       downloadsFor: "Hay descargas disponibles para Macs con {chips}.",
       macsFallback: "Consulta las {link} para ver los modelos de Mac compatibles.",
+      freeOfflineQuestion: "¿Es EvaBar gratuita, de código abierto y sin conexión?",
+      freeOfflineAnswer:
+        "Sí. EvaBar es gratuita bajo la licencia MIT, funciona totalmente sin conexión en tu Mac y no incluye anuncios, cuentas ni telemetría.",
+      alwaysOnTopQuestion: "¿Puedo mantener EvaBar siempre visible sobre otras ventanas?",
+      alwaysOnTopAnswer:
+        "Sí. Haz clic en el candado para fijar la calculadora flotante sobre hojas de cálculo, editores o navegadores. Consulta la <a href=\"/guides/floating-calculator/\">guía de calculadora flotante</a>.",
+      precisionQuestion: "¿Cómo gestiona EvaBar los números grandes y los decimales?",
+      precisionAnswer:
+        "Usa aritmética decimal exacta para enteros y decimales finitos, evitando errores como <code>0.1 + 0.2</code> o enteros mayores a <code>2^53</code>. Configura el formato en <a href=\"/features/#result-format\">Preferencias</a>.",
       expressionsQuestion: "¿Cómo escribo las expresiones?",
       expressionsAnswer:
-        "Usa un punto para los números decimales, comas entre los argumentos de las funciones y radianes para la trigonometría. Prueba <code>avg(12,18,24)</code> o <code>sin(pi / 2)</code>. Abre el panel <strong>f</strong> para ver las funciones disponibles.",
+        "Usa un punto para los números decimales, comas entre los argumentos de las funciones y radianes para la trigonometría. Prueba <code>avg(12,18,24)</code> o <code>sin(pi / 2)</code>. Abre el panel <strong>f</strong> o consulta la <a href=\"/guides/calculator-expressions/\">referencia de funciones</a>.",
       languagesQuestion: "¿Qué idiomas hay disponibles?",
       languagesAnswer: "EvaBar usa el idioma del sistema de forma predeterminada. Elige {languages} en Preferencias.",
       languagesList:
@@ -140,7 +157,7 @@ export const es: SiteMessages = {
     },
   },
   features: {
-    title: "Funciones de EvaBar — Iconos de la barra de menús, atajos y más",
+    title: "Funciones de EvaBar — Iconos, atajos y preferencias",
     heading: "Funciones y preferencias de EvaBar",
     description:
       "Aprende a activar Liquid Glass, cambiar u ocultar el icono de la barra de menús y configurar atajos y el formato de números en EvaBar.",
@@ -231,7 +248,7 @@ export const es: SiteMessages = {
 
 En un Mac con Apple silicon, CalcBar 1.6 depende de Rosetta para ejecutar su compilación Intel. Apple afirma que, a partir de macOS 28, Rosetta solo estará disponible para ciertos juegos antiguos. Con esa política, se prevé que CalcBar 1.6 deje de funcionar en Apple silicon.
 
-<p class="resource-source"><a href="https://support.apple.com/en-us/102527">Información de Apple sobre Rosetta y las apps basadas en Intel</a>.</p>
+<p class="resource-source"><a href="https://support.apple.com/es-es/102527">Información de Apple sobre Rosetta y las apps basadas en Intel</a>.</p>
 
 ## Configura EvaBar en tu Mac
 
@@ -257,13 +274,77 @@ Cuando trabajas con varios cálculos en una hoja de cálculo, viene bien mantene
 | Cálculos | Expresiones matemáticas y conversiones de divisas, temperatura y medidas. | Expresiones matemáticas con funciones como <code>avg()</code> y <code>log()</code>. Pulsa <kbd>Intro</kbd> para copiar el resultado. |
 | Configuración | Integrada en macOS. | App gratuita y de código abierto para macOS 13 o posterior. |
 
-<p class="resource-source">Consulta la guía de Apple sobre <a href="https://support.apple.com/en-us/guide/mac-help/mchldd6ba066/mac">cálculos y conversiones en Spotlight</a>.</p>
+<p class="resource-source">Consulta la guía de Apple sobre <a href="https://support.apple.com/es-es/guide/mac-help/mchldd6ba066/mac">cálculos y conversiones en Spotlight</a>.</p>
 
 ## Calcula la media de cada fila de una hoja de cálculo
 
 Supón que cada fila necesita la media de tres mediciones. Con la hoja de cálculo abierta, abre EvaBar y haz clic en el candado para fijarla. Introduce <code>avg(12,18,24)</code> y pulsa <kbd>Intro</kbd> para copiar <strong>18</strong>.
 
 Haz clic en la celda que necesite el resultado y pégalo. El panel fijado sigue visible, así que puedes volver a hacer clic en el campo de la expresión e introducir las mediciones de la siguiente fila.
+`,
+    },
+    appleCalculator: {
+      title: "Calculadora de Apple frente a EvaBar para Mac",
+      heading: "Calculadora de Apple frente a EvaBar",
+      description:
+        "Compara la app Calculadora integrada en macOS con EvaBar en atajo global, fijado siempre visible, barra de menús y precisión decimal exacta.",
+      body: `La app Calculadora integrada en macOS es ideal para el teclado clásico, los modos científico y programador y las conversiones. Sin embargo, para cálculos rápidos mientras trabajas en otra app, cambiar de ventana rompe el ritmo.
+
+EvaBar complementa la Calculadora del sistema viviendo en tu barra de menús como una barra flotante pensada para el teclado que puedes fijar sobre cualquier ventana.
+
+## Calculadora de Apple y EvaBar en comparación
+
+| Función | Calculadora de Apple | EvaBar |
+| --- | --- | --- |
+| Cómo se abre | Aplicaciones, Dock o Spotlight | Atajo global (<kbd>Control–Mayúsculas–Espacio</kbd>) o icono de la barra de menús |
+| Siempre visible | Ventana estándar que queda detrás al cambiar de app | Un clic en el candado fija la barra sobre cualquier ventana |
+| Estilo de entrada | Teclado con botones, modos científico/programador y Notas matemáticas | Barra de expresiones en directo de una línea con más de 22 funciones |
+| Copiar resultados | Copiar manualmente con <kbd>Comando–C</kbd> | Pulsa <kbd>Intro</kbd> para copiar el resultado con formato al instante |
+| Formato numérico | Sigue la configuración regional | Decimales (0–15) y separadores personalizados |
+| Precio y disponibilidad | Preinstalada en macOS | Gratuita, código abierto (MIT), sin conexión, macOS 13+ |
+
+## Cuándo usar cada calculadora
+
+Usa la **Calculadora de Apple** para el modo Programador (hexadecimal/binario), conversiones de divisas y unidades o Notas matemáticas multilínea.
+
+Usa **EvaBar** cuando quieras una calculadora siempre visible en Mac que se abra con un atajo global, conserve la precisión decimal exacta en números grandes y copie con <kbd>Intro</kbd>.
+
+## Empieza con EvaBar
+
+1. <a href="/#download">Descarga EvaBar</a> para Mac con Apple silicon o Intel.
+2. Pulsa <kbd>Control–Mayúsculas–Espacio</kbd>, escribe <code>(480 + 96) / 3</code> y pulsa <kbd>Intro</kbd>.
+3. Fija el panel con el candado o explora todas las <a href="/features/">funciones y preferencias</a>.
+`,
+    },
+    numiSoulver: {
+      title: "Alternativa gratuita a Numi y Soulver para Mac — EvaBar",
+      heading: "Numi y Soulver frente a EvaBar",
+      description:
+        "Compara calculadoras bloc de notas como Numi y Soulver con EvaBar, una calculadora gratuita y de código abierto para la barra de menús del Mac.",
+      body: `Las calculadoras tipo bloc de notas como Soulver y Numi convierten los cálculos en documentos multilínea con variables, lenguaje natural y conversiones de divisas o unidades.
+
+Si sobre todo buscas una calculadora ligera y gratuita para la barra de menús que aparezca sobre cualquier app, evalúe una expresión con exactitud y copie el resultado con una tecla, EvaBar se centra justo en ese flujo.
+
+## Calculadoras bloc de notas y EvaBar en comparación
+
+| Aspecto | Numi / Soulver | EvaBar |
+| --- | --- | --- |
+| Flujo principal | Bloc de notas multilínea con variables y lenguaje natural | Barra flotante de una línea para cálculos instantáneos |
+| Lenguaje natural y unidades | Admite divisas, zonas horarias y unidades | Enfocada en expresiones matemáticas, decimales exactos y funciones |
+| Espacio en pantalla | Ventana de documento dedicada (Soulver también ofrece modo barra de menús) | Barra compacta que puedes fijar u ocultar haciendo clic fuera |
+| Atajo y copia | Configurable según la app | Atajo global integrado (<kbd>Control–Mayúsculas–Espacio</kbd>) y copia con <kbd>Intro</kbd> |
+| Precio y licencia | Soulver es de pago; Numi es código abierto con versiones/extensiones de pago | Totalmente gratuita y de código abierto bajo licencia MIT |
+| Diseño | Editores de bloc propios | AppKit nativo con Liquid Glass en macOS 26+, 10 iconos y 10 idiomas |
+
+## Elige la herramienta adecuada
+
+Elige **Soulver** o **Numi** para hojas multilínea con referencias entre líneas o conversiones frecuentes en lenguaje natural.
+
+Elige **EvaBar** si prefieres una calculadora de Mac gratuita, abierta y discreta que mantenga exactitud decimal y envíe el resultado directo al portapapeles.
+
+## Prueba EvaBar ahora
+
+<a href="/#download">Descarga EvaBar para macOS 13+</a> o consulta la <a href="/guides/calculator-expressions/">referencia completa de expresiones y funciones</a>.
 `,
     },
     floating: {
@@ -307,7 +388,7 @@ Si macOS indica que la app <strong>está dañada y no se puede abrir</strong>, d
 
 Si la copia nueva sigue sin abrirse, <a href="https://github.com/MichaelChene/EvaBar/issues">informa del problema</a> con tu versión de macOS y el procesador de tu Mac.
 
-<p class="resource-source"><a href="https://support.apple.com/en-us/102445">Información de Apple sobre cómo abrir apps en el Mac</a>.</p>
+<p class="resource-source"><a href="https://support.apple.com/es-es/102445">Información de Apple sobre cómo abrir apps en el Mac</a>.</p>
 
 </section>
 `,
@@ -334,13 +415,26 @@ El ejemplo del descuento divide entre 100 para convertir el 15 % en un decimal. 
 
 En el ejemplo del seno, <code>30 * pi / 180</code> convierte 30 grados en radianes. Usa la misma conversión siempre que pases un ángulo en grados a <code>sin()</code>, <code>cos()</code> o <code>tan()</code>.
 
-## Encuentra funciones en la app
+## Referencia completa de operadores y funciones
 
-Si necesitas una función que no aparece en los ejemplos anteriores, abre el panel <strong>f</strong> para consultar la referencia integrada. Junto a <code>avg()</code>, encontrarás <code>min()</code> y <code>max()</code> para el valor más pequeño y el más grande de una lista. Usa <code>round()</code> para el entero más cercano, o <code>floor()</code> y <code>ceil()</code> para redondear hacia abajo y hacia arriba, respectivamente.
+Abre el panel **f** dentro de EvaBar para consultar estas funciones en cualquier momento.
+
+| Categoría | Sintaxis | Descripción |
+| --- | --- | --- |
+| Operadores | <code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code> <code>^</code> | Suma, resta, multiplicación, división, resto y potencia |
+| Aritmética y constantes | <code>abs(x)</code> <code>sqrt(x)</code> <code>pow(x,y)</code> <code>mod(x,y)</code> <code>ln(x)</code> <code>log(x,y)</code> <code>pi</code> | Valor absoluto, raíz cuadrada, potencia, resto, logaritmo natural, logaritmo en base y y π |
+| Estadística y redondeo | <code>min(x,y,...)</code> <code>max(x,y,...)</code> <code>avg(x,y,...)</code> <code>round(x)</code> <code>floor(x)</code> <code>ceil(x)</code> | Mínimo, máximo, media, redondeo más cercano, hacia abajo y hacia arriba |
+| Trigonometría (radianes) | <code>sin(x)</code> <code>cos(x)</code> <code>tan(x)</code> <code>arcsin(x)</code> <code>arccos(x)</code> <code>arctan(x)</code> <code>atan2(y,x)</code> | Funciones trigonométricas e inversas (alias <code>asin</code>, <code>acos</code>, <code>atan</code>) |
+
+## Precisión decimal exacta y símbolos pegados
+
+EvaBar usa aritmética decimal exacta para decimales finitos y enteros grandes: <code>0.1 + 0.2</code> devuelve exactamente <strong>0.3</strong> y <code>9007199254740992 + 1</code> da <strong>9,007,199,254,740,993</strong> sin redondeo binario.
+
+También puedes pegar fórmulas con <code>×</code>, <code>÷</code>, <code>−</code>, <code>π</code> o notación científica como <code>1.5e6</code>.
 
 ## Controla el formato de los resultados copiados
 
-Cuando tengas la respuesta, pulsa <kbd>Intro</kbd> para copiarla. Si necesitas un formato concreto para una hoja de cálculo o un informe, abre <strong>… → Preferencias</strong> y ajusta el número de decimales y los separadores decimal y de grupos. El formato se aplica tanto a los resultados mostrados como a los copiados. Sigue usando un punto al introducir un decimal en una expresión, aunque el resultado muestre una coma.
+Cuando tengas la respuesta, pulsa <kbd>Intro</kbd> para copiarla. Si necesitas un formato concreto para una hoja de cálculo o un informe, abre <strong>… → Preferencias</strong> y ajusta el número de decimales (0–15) y los separadores decimal y de grupos. El formato se aplica tanto a los resultados mostrados como a los copiados. Sigue usando un punto al introducir un decimal en una expresión, aunque el resultado muestre una coma. Consulta <a href="/features/#result-format">preferencias de formato del resultado</a>.
 `,
     },
   },

@@ -7,11 +7,23 @@ interface Props {
   locale: Locale;
   downloadRequirement: string | null;
   faqFallback: string;
+  freeOfflineAnswer: string;
+  alwaysOnTopAnswer: string;
+  precisionAnswer: string;
   expressionsAnswer: string;
   languagesAnswer: string;
 }
 
-const { locale, downloadRequirement, faqFallback, expressionsAnswer, languagesAnswer } = Astro.props;
+const {
+  locale,
+  downloadRequirement,
+  faqFallback,
+  freeOfflineAnswer,
+  alwaysOnTopAnswer,
+  precisionAnswer,
+  expressionsAnswer,
+  languagesAnswer,
+} = Astro.props;
 const copy = getMessages(locale).home.faq;
 const answerJoin = sentenceJoin(locale);
 ---
@@ -23,6 +35,27 @@ const answerJoin = sentenceJoin(locale);
       <ChevronDown size={16} aria-hidden="true" />
     </summary>
     <p>{copy.macsAnswer}{downloadRequirement ? `${answerJoin}${downloadRequirement}` : <>{answerJoin}<span set:html={faqFallback}></span></>}</p>
+  </details>
+  <details name="evabar-faq">
+    <summary>
+      {copy.freeOfflineQuestion}
+      <ChevronDown size={16} aria-hidden="true" />
+    </summary>
+    <p set:html={freeOfflineAnswer}></p>
+  </details>
+  <details name="evabar-faq">
+    <summary>
+      {copy.alwaysOnTopQuestion}
+      <ChevronDown size={16} aria-hidden="true" />
+    </summary>
+    <p set:html={alwaysOnTopAnswer}></p>
+  </details>
+  <details name="evabar-faq">
+    <summary>
+      {copy.precisionQuestion}
+      <ChevronDown size={16} aria-hidden="true" />
+    </summary>
+    <p set:html={precisionAnswer}></p>
   </details>
   <details name="evabar-faq">
     <summary>

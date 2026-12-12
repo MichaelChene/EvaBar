@@ -82,12 +82,24 @@ jobs:
           if (!sitemap.includes('hreflang="x-default"')) {
             throw new Error('The sitemap is missing the x-default alternate URLs.');
           }
+          if (!sitemap.includes('<lastmod>')) {
+            throw new Error('The sitemap is missing <lastmod> timestamps.');
+          }
+          const notFound = readFileSync('dist/404.html', 'utf8');
+          if (!notFound.includes('noindex, follow')) {
+            throw new Error('dist/404.html is missing noindex, follow robots directive.');
+          }
+          const llms = readFileSync('dist/llms.txt', 'utf8');
+          if (!llms.includes('https://evabar.michaeljier.cn/')) {
+            throw new Error('dist/llms.txt is missing the canonical site URL.');
+          }
           NODE
       - name: Package Vercel build output
         run: |
+          rm -rf .vercel/output
           mkdir -p .vercel/output/static
           cp -R dist/. .vercel/output/static/
-          printf '%s\n' '{"version":3}' > .vercel/output/config.json
+          cp vercel-output-config.json .vercel/output/config.json
       - name: Deploy to production
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

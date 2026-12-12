@@ -4,6 +4,8 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: "https://evabar.michaeljier.cn",
+  trailingSlash: "always",
+  build: { format: "directory" },
   integrations: [react()],
   vite: { plugins: [tailwindcss()] },
 });
