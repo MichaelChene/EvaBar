@@ -9,10 +9,17 @@ final class CalculatorBarView: NSView {
     let lockButton = NSButton()
     let helpButton = NSButton()
     let copyButton = NSButton()
+    private let resultScroll = NSScrollView()
+    private let resultDocument = FlippedResultDocumentView()
     private let feedback = NSTextField(wrappingLabelWithString: "")
     private var tools: [NSButton] { [moreButton, lockButton, helpButton] }
     private var widthScale: CGFloat { min(1, bounds.width / 1200) }
     var usesLiquidGlass = false { didSet { needsLayout = true } }
+    var maximumHeight: CGFloat = .greatestFiniteMagnitude {
+        didSet {
+            if oldValue != maximumHeight { needsLayout = true }
+        }
+    }
 
     var moreMenuAnchorRect: NSRect {
         let width = Self.glassToolWidth * widthScale
@@ -38,11 +45,19 @@ final class CalculatorBarView: NSView {
         result.lineBreakMode = .byCharWrapping
         result.maximumNumberOfLines = 0
 
+        resultScroll.drawsBackground = false
+        resultScroll.borderType = .noBorder
+        resultScroll.autohidesScrollers = true
+        resultScroll.hasVerticalScroller = false
+        resultScroll.hasHorizontalScroller = false
+        resultDocument.addSubview(result)
+        resultScroll.documentView = resultDocument
+
         feedback.font = .systemFont(ofSize: 12, weight: .medium)
         feedback.maximumNumberOfLines = 2
         feedback.cell?.truncatesLastVisibleLine = true
         feedback.isHidden = true
-        (tools + [expression, result, copyButton, feedback]).forEach { addSubview($0) }
+        (tools + [expression, resultScroll, copyButton, feedback]).forEach { addSubview($0) }
         updateLocalization()
     }
 
@@ -76,7 +91,9 @@ final class CalculatorBarView: NSView {
         let resultEnd = copyCenter - 26
         let resultWidth = singleRowResultWidth(for: width)
         let resultStart = resultEnd - resultWidth
-        let height = extendedResultHeight(for: width)
+        let extended = extendedResultMetrics(for: width, maxBarHeight: maximumHeight)
+        let height = extended.visible
+        let needsScroll = height > 0 && extended.content > height
         let copyY = height > 0 ? 8 + min(height, 36) / 2 : centerY
         copyButton.frame = NSRect(x: copyCenter - 17, y: copyY - 16, width: 34, height: 32)
         let feedbackStart = copyButton.frame.maxX + 5
@@ -85,10 +102,24 @@ final class CalculatorBarView: NSView {
             feedback.preferredMaxLayoutWidth = feedbackWidth
         }
         feedback.frame = centeredFrame(for: feedback, x: feedbackStart, y: copyY, width: feedbackWidth)
+
+        resultScroll.isHidden = result.isHidden
+        if resultScroll.hasVerticalScroller != needsScroll {
+            resultScroll.hasVerticalScroller = needsScroll
+        }
         if height > 0 {
-            result.frame = NSRect(x: 24, y: 8, width: extendedResultWidth(for: width), height: height)
+            resultScroll.frame = NSRect(x: 24, y: 8, width: extendedResultWidth(for: width), height: height)
+            resultScroll.tile()
+            let docWidth = max(1, resultScroll.contentSize.width)
+            let docHeight = max(height, extended.content)
+            resultDocument.frame = NSRect(x: 0, y: 0, width: docWidth, height: docHeight)
+            result.frame = NSRect(x: 0, y: 0, width: docWidth, height: docHeight)
         } else {
-            result.frame = centeredFrame(for: result, x: resultStart, y: centerY, width: resultWidth)
+            resultScroll.frame = centeredFrame(for: result, x: resultStart, y: centerY, width: resultWidth)
+            resultScroll.tile()
+            let docSize = resultScroll.contentSize
+            resultDocument.frame = NSRect(origin: .zero, size: docSize)
+            result.frame = NSRect(origin: .zero, size: docSize)
         }
 
         let expressionStart = 220 * scale
@@ -98,8 +129,8 @@ final class CalculatorBarView: NSView {
         )
     }
 
-    func height(fittingWidth width: CGFloat) -> CGFloat {
-        let extra = extendedResultHeight(for: width)
+    func height(fittingWidth width: CGFloat, maxHeight: CGFloat? = nil) -> CGFloat {
+        let extra = extendedResultMetrics(for: width, maxBarHeight: maxHeight ?? maximumHeight).visible
         return CalculatorPanel.barHeight + (extra > 0 ? extra + 8 : 0)
     }
 
@@ -111,12 +142,24 @@ final class CalculatorBarView: NSView {
         max(1, round(width * 0.8675) - 50)
     }
 
-    private func extendedResultHeight(for width: CGFloat) -> CGFloat {
-        guard width > 0, !result.stringValue.isEmpty, let cell = result.cell, let font = result.font else { return 0 }
+    private func extendedResultMetrics(for width: CGFloat, maxBarHeight: CGFloat) -> (visible: CGFloat, content: CGFloat) {
+        guard width > 0, !result.isHidden, !result.stringValue.isEmpty,
+              let cell = result.cell, let font = result.font else { return (0, 0) }
         let textWidth = (result.stringValue as NSString).size(withAttributes: [.font: font]).width
-        guard ceil(textWidth) + 6 > singleRowResultWidth(for: width) else { return 0 }
-        let bounds = NSRect(x: 0, y: 0, width: extendedResultWidth(for: width), height: .greatestFiniteMagnitude)
-        return ceil(cell.cellSize(forBounds: bounds).height)
+        guard ceil(textWidth) + 6 > singleRowResultWidth(for: width) else { return (0, 0) }
+
+        let baseWidth = extendedResultWidth(for: width)
+        let rawContent = ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: baseWidth, height: .greatestFiniteMagnitude)).height)
+        let maxExtended = max(0, maxBarHeight - CalculatorPanel.barHeight - 8)
+        guard rawContent > maxExtended else { return (rawContent, rawContent) }
+
+        let scrollerWidth = resultScroll.scrollerStyle == .legacy
+            ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
+        let scrollWidth = max(1, baseWidth - scrollerWidth)
+        let content = scrollerWidth > 0
+            ? ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: scrollWidth, height: .greatestFiniteMagnitude)).height)
+            : rawContent
+        return (maxExtended, content)
     }
 
     private func centeredFrame(for field: NSTextField, x: CGFloat, y: CGFloat, width: CGFloat) -> NSRect {
@@ -126,11 +169,17 @@ final class CalculatorBarView: NSView {
 
     func showResult(_ text: String, errorDetail: String? = nil, preservingResult: Bool = false) {
         let isError = errorDetail != nil
+        let didChangeResult = !isError && result.stringValue != text
         if !isError { result.stringValue = text }
         // Keep the last valid result's space while the user edits the expression.
         result.isHidden = isError && !preservingResult
+        resultScroll.isHidden = result.isHidden
         result.toolTip = result.isHidden ? nil : result.stringValue
         copyButton.isEnabled = !isError
+        if didChangeResult {
+            resultScroll.contentView.scroll(to: .zero)
+            resultScroll.reflectScrolledClipView(resultScroll.contentView)
+        }
         showFeedback(isError ? text : nil, errorDetail: errorDetail)
     }
 
@@ -145,4 +194,8 @@ final class CalculatorBarView: NSView {
         feedback.isHidden = text == nil
         needsLayout = true
     }
+}
+
+private final class FlippedResultDocumentView: NSView {
+    override var isFlipped: Bool { true }
 }

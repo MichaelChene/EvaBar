@@ -55,7 +55,14 @@ public struct ResultFormatting: Sendable {
         let whole = parts.whole.drop(while: { $0 == 0 })
         let fraction = parts.fraction
         let isBelowPrecision = precision > 0 && whole.isEmpty && fraction.prefix(precision).allSatisfy { $0 == 0 }
-        let visiblePlaces = isBelowPrecision ? fraction.count : min(precision, fraction.count)
+        let targetPlaces: Int
+        if isBelowPrecision {
+            let leadingZeros = fraction.prefix(while: { $0 == 0 }).count
+            targetPlaces = max(precision, leadingZeros + 18)
+        } else {
+            targetPlaces = precision
+        }
+        let visiblePlaces = min(targetPlaces, fraction.count)
         var digits = whole.isEmpty ? [UInt8(0)] : Array(whole)
         digits.append(contentsOf: fraction.prefix(visiblePlaces))
         if let nextDigit = fraction.dropFirst(visiblePlaces).first, nextDigit >= 5 {

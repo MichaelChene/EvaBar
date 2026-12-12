@@ -44,7 +44,7 @@ To create separate ZIPs for GitHub Releases, set `version` to the release versio
 ```sh
 (
   set -e
-  version=1.0.0
+  version=1.0.1
   mkdir -p Build/Release
   for architecture in arm64 x86_64; do
     xcodebuild -project EvaBar.xcodeproj -scheme EvaBar \

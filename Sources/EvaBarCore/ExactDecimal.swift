@@ -149,7 +149,7 @@ struct ExactDecimal {
     func decimalParts(places: Int) -> (whole: [UInt8], fraction: [UInt8]) {
         let tiny = places > 0 && numerator.shifted(by: places) < denominator
         let leadingZeros = max(0, denominator.digits.count - numerator.digits.count)
-        let limit = tiny ? max(places + 1, leadingZeros + 18) : places + 1
+        let limit = tiny ? max(places, leadingZeros + 18) + 1 : places + 1
         let (whole, remainder) = numerator.divided(by: denominator)
         return (whole.digits, fractionDigits(from: remainder, limit: limit))
     }

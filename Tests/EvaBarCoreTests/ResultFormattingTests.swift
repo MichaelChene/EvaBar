@@ -120,8 +120,12 @@ struct ResultFormattingTests {
     @Test func formatsTinyQuotientsInPlainDecimal() throws {
         let format = ResultFormatting(places: 15, decimal: .comma)
         let repeating = "-0," + String(repeating: "0", count: 400) + String(repeating: "3", count: 18)
+        let roundedUp = "0," + String(repeating: "0", count: 400) + String(repeating: "6", count: 17) + "7"
         let terminating = "0," + String(repeating: "0", count: 402) + "4"
         #expect(try format.string(forExpression: "-1e-400 / 3") == repeating)
+        #expect(try format.string(forExpression: "2e-400 / 3") == roundedUp)
         #expect(try format.string(forExpression: "1e-400 / 250") == terminating)
+        #expect(try ResultFormatting(places: 2).string(forExpression: "0.00499999999999999999999") == "0.005")
+        #expect(try ResultFormatting(places: 2).string(forExpression: "0.00999999999999999999999") == "0.01")
     }
 }

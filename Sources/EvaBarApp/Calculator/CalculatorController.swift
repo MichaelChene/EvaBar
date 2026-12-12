@@ -239,6 +239,9 @@ final class CalculatorController: NSObject, NSWindowDelegate, NSTextFieldDelegat
         let wasOpening = revealTask != nil
         revealTask?.cancel()
         revealTask = nil
+        let hasPendingAppearance = appearanceChange != nil
+        appearanceChange?.cancel()
+        appearanceChange = nil
         if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
         if let localMonitor { NSEvent.removeMonitor(localMonitor) }
         outsideClickMonitor = nil
@@ -254,6 +257,12 @@ final class CalculatorController: NSObject, NSWindowDelegate, NSTextFieldDelegat
         panel.ignoresMouseEvents = false
         isClosing = false
         setDrawers([])
+        if hasPendingAppearance {
+            let savedLiquidGlass = defaults.bool(forKey: LiquidGlass.preferenceKey)
+            if savedLiquidGlass != LiquidGlass.isEnabled {
+                applyLiquidGlass(savedLiquidGlass)
+            }
+        }
     }
 
     private var statusButtonFrame: NSRect? {
@@ -327,8 +336,16 @@ final class CalculatorController: NSObject, NSWindowDelegate, NSTextFieldDelegat
     private func panelFrame(on screen: NSScreen? = nil) -> NSRect? {
         guard let screen = screen ?? panel.screen ?? NSScreen.main else { return nil }
         let available = CalculatorPanel.availableFrame(on: screen)
-        let barHeight = bar.height(fittingWidth: available.width)
         let drawerHeight = panelView.drawerHeight(fittingWidth: available.width)
+        let maxBarHeight: CGFloat
+        if drawerHeight > 0 {
+            let reservedDrawer = min(drawerHeight, floor(available.height * 0.55))
+            maxBarHeight = max(CalculatorPanel.barHeight, available.height - reservedDrawer)
+        } else {
+            maxBarHeight = available.height
+        }
+        bar.maximumHeight = maxBarHeight
+        let barHeight = bar.height(fittingWidth: available.width, maxHeight: maxBarHeight)
         let height = min(available.height, barHeight + drawerHeight)
         return NSRect(x: available.minX, y: available.maxY - height, width: available.width, height: height)
     }
@@ -576,8 +593,15 @@ final class CalculatorController: NSObject, NSWindowDelegate, NSTextFieldDelegat
     }
 
     private func recordShortcut(_ event: NSEvent) {
-        guard let candidate = Shortcut(event: event) else {
+        let candidate: Shortcut
+        switch Shortcut.parse(event: event) {
+        case .success(let shortcut):
+            candidate = shortcut
+        case .failure(.missingModifier):
             updateShortcutControls(message: L10n.text("Include Control, Option, or Command."))
+            return
+        case .failure(.unsupportedKey):
+            updateShortcutControls(message: L10n.text("Shortcut unavailable. Try another."))
             return
         }
         guard shortcuts.register(candidate) else {

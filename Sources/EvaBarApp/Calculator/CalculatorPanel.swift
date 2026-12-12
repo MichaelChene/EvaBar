@@ -68,12 +68,12 @@ final class CalculatorPanel: NSPanel {
     static func availableFrame(on screen: NSScreen) -> NSRect {
         let display = screen.frame
         let visible = screen.visibleFrame
-        let margin = min(horizontalMargin, display.width / 10)
+        let margin = min(horizontalMargin, visible.width / 10)
         let top = min(display.maxY - screenTopOffset, visible.maxY)
         return NSRect(
-            x: display.minX + margin,
+            x: visible.minX + margin,
             y: min(visible.minY, top - barHeight),
-            width: display.width - 2 * margin,
+            width: max(1, visible.width - 2 * margin),
             height: max(barHeight, top - visible.minY)
         )
     }
